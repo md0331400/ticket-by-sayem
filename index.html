@@ -90,7 +90,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
-#loginOverlay{position:fixed;inset:0;z-index:200;background:#f4f4f4;display:flex;align-items:center;justify-content:center;padding:16px}
+#loginOverlay{position:fixed;inset:0;z-index:200;background:#f4f4f4;display:none;align-items:center;justify-content:center;padding:16px}
 .login-card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);width:340px;max-width:100%;overflow:hidden}
 .login-card .panel-head{text-align:center;font-size:16px}
 .login-card .panel-body{padding:18px}
@@ -131,8 +131,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="panel-head">Bus Ticket Login</div>
   <div class="panel-body">
    <div class="login-error" id="loginError"></div>
-   <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username"></label>
-   <label>Password<input id="loginPassword" type="password" autocomplete="current-password"></label>
+   <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username" placeholder="Mobile Number"></label>
+   <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
    <button class="action primary" id="loginBtn" type="button" style="width:100%">Login</button>
   </div>
  </div>
@@ -759,6 +759,7 @@ function startCloudSync(){
   drawSeats();
  },()=>{});
 }
+if(!window.firebase)$('loginOverlay').style.display='flex';
 if(window.firebase){
  firebase.initializeApp(firebaseConfig);
  db=firebase.firestore();
