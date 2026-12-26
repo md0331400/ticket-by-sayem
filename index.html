@@ -103,6 +103,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dotBounce{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-11px);opacity:1}}
 .dots.light i{background:#fff;width:8px;height:8px}
+#poweredBy{position:fixed;right:14px;bottom:14px;z-index:80;background:#12262b;color:#fff;text-decoration:none;font:600 13.5px Arial;padding:11px 17px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:8px}
+#poweredBy svg{color:#ff5a5a}
 .menu-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:90;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);min-width:230px;padding:7px;display:none}
 .menu-dropdown.open{display:block}
 .menu-dropdown button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:12px 12px;font:600 14.5px Arial;color:var(--ink);border-radius:9px;cursor:pointer;text-align:left}
@@ -130,9 +132,10 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 #closeCancelBtn{background:#eee;color:#262626}
 .panel-body.detail-mode>*:not(.detail-panel){display:none!important}
 .detail-close{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;font-weight:800}
-@media print{#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,.detail-panel{display:none!important}}
+@media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,.detail-panel{display:none!important}}
 </style></head>
 <body>
+<a id="poweredBy" href="https://sayemwebstore.vercel.app" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>Powered by Ami Sayem</a>
 <div id="loadingOverlay"><span class="dots"><i></i><i></i><i></i></span></div>
 <div id="loginOverlay">
  <div class="login-card">
