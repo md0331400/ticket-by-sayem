@@ -583,7 +583,7 @@ function drawPassengerForms(){
  if(!seats.length){root.innerHTML='';return}
  if(isSinglePassengerMode()){
   const box=document.createElement('div');box.className='passenger';
-  box.innerHTML=`<h3>Customer — Seats: ${seats.join(', ')} (${seats.length} seat${seats.length>1?'s':''})</h3><div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name" placeholder="Name"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11" placeholder="Number"></label></div>`;
+  box.innerHTML=`<div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name" placeholder="Name"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11" placeholder="Number"></label></div>`;
   const nameInput=box.querySelector('#sharedPassengerName');
   const mob=box.querySelector('#sharedPassengerMobile');
   nameInput.value=savedPassengerName; mob.value=savedPassengerMobile;
