@@ -42,7 +42,7 @@ input,select{width:100%;margin-top:5px;padding:10px;border:1px solid #c9c9c9;bor
 .fi-value{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
 .seat-summary{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;background:#f3f4f6;padding:10px;border-radius:7px}
 .seats{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:9px;max-width:340px;margin:0 auto}
-.seat{height:43px;border:1px solid #c7d0d8;border-radius:5px;background:#fff;font-weight:700;color:#39434c;cursor:pointer}
+.seat{aspect-ratio:1/1;width:100%;border:1px solid #c7d0d8;border-radius:6px;background:#fff;font-weight:700;color:#39434c;cursor:pointer}
 .seat.selected{background:#16a34a;border-color:#15803d;color:#fff}
 .seat.booked{background:#ff0000;color:#fff;border-color:#cc0000;cursor:not-allowed}
 .seat.reserved{background:#e6c6a2;color:#65411e;cursor:not-allowed}
@@ -252,7 +252,8 @@ const rows='ABCDEFGHI'.split('');
 const AVAILABLE_SEATS=new Set(['A1','A2','D3','D4','E1','E2','E3','E4','H1','H2','I1','I2']);
 let selected=new Set(), booked=new Set(), lastBooking=null;
 let savedPassengerName='', savedPassengerMobile='';
-let cloudBookings=[], releasedSeats=new Set(), detailSeat=null, db=null, currentUser=null;
+let cloudBookings=[], allReleased=[], releasedSeats=new Set(), detailSeat=null, db=null, currentUser=null;
+function refreshReleased(){releasedSeats=new Set(allReleased.filter(r=>r.date===journeyISO()).map(r=>r.seat))}
 
 // ---- fixed journey facts: never editable, never read from form inputs ----
 const JOURNEY={from:'Dhaka',to:'Chittagong',time:'11:00 PM',reporting:'10:40 PM',coach:'553',boarding:'Kachukhet Bus Point',fare:750,issuedBy:'Mizanur Rahman Miron'};
@@ -284,8 +285,9 @@ $('journeyDate').addEventListener('change',()=>{
   alert('Enter the journey date as DD-MM-YYYY. Past dates are not allowed. Reset to today.');
   $('journeyDate').value=isoToDMY(TODAY_ISO);
  }
- selected.clear();lastBooking=null;
+ selected.clear();lastBooking=null;hideDetailPanel();
  drawSeats();drawPassengerForms();updatePrice();refreshDateReadout();
+ if(db&&currentUser)cleanupOldDetails().catch(()=>{});
 });
 
 // ---- calendar picker: click date field, select a day ----
@@ -472,7 +474,7 @@ $('agreeCheck').addEventListener('change',()=>{$('agreeCancelBtn').disabled=!$('
 $('closeCancelBtn').addEventListener('click',()=>$('cancelModal').classList.remove('open'));
 function onBookedSeatClick(id){showDetailPanel(id)}
 function drawSeats(){
- loadBooked();$('seatGrid').innerHTML='';
+ refreshReleased();loadBooked();$('seatGrid').innerHTML='';
  rows.forEach(r=>[1,2,3,4].forEach(n=>{
   const id=r+n,b=$('seatGrid').appendChild(document.createElement('button'));
   const isPreBooked=!AVAILABLE_SEATS.has(id) && !releasedSeats.has(id) && !booked.has(id);
@@ -739,7 +741,8 @@ function startCloudSync(){
   drawSeats();if(detailSeat)showDetailPanel(detailSeat);
  },e=>{$('status').style.display='block';$('status').textContent='Firebase load error: '+e.message});
  db.collection('releasedSeats').where('date','>=',cutoff).onSnapshot(snap=>{
-  releasedSeats=new Set(snap.docs.map(d=>d.data()).filter(r=>r.date===journeyISO()).map(r=>r.seat));
+  allReleased=snap.docs.map(d=>d.data());
+  refreshReleased();
   drawSeats();
  },()=>{});
 }
@@ -755,7 +758,7 @@ if(window.firebase){
    startCloudSync();
   } else {
    document.body.classList.remove('logged-in');
-   cloudBookings=[];releasedSeats=new Set();hideDetailPanel();
+   cloudBookings=[];allReleased=[];releasedSeats=new Set();hideDetailPanel();
    $('loginOverlay').style.display='flex';
   }
  });
