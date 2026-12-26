@@ -41,7 +41,8 @@ input,select{width:100%;margin-top:5px;padding:10px;border:1px solid #c9c9c9;bor
 .fi-label{display:block;font-size:11px;font-weight:700;color:var(--red-dark);text-transform:uppercase;letter-spacing:.03em}
 .fi-value{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
 .seat-summary{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;background:#f3f4f6;padding:10px;border-radius:7px}
-.seats{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:9px;max-width:340px;margin:0 auto}
+.seats{display:grid;grid-template-columns:54px 54px 30px 54px 54px;gap:8px;justify-content:center;margin:0 auto}
+.seat-aisle{width:30px}
 .seat{aspect-ratio:1/1;width:100%;border:1px solid #c7d0d8;border-radius:6px;background:#fff;font-weight:700;color:#39434c;cursor:pointer}
 .seat.selected{background:#16a34a;border-color:#15803d;color:#fff}
 .seat.booked{background:#ff0000;color:#fff;border-color:#cc0000;cursor:not-allowed}
@@ -476,6 +477,7 @@ function onBookedSeatClick(id){showDetailPanel(id)}
 function drawSeats(){
  refreshReleased();loadBooked();$('seatGrid').innerHTML='';
  rows.forEach(r=>[1,2,3,4].forEach(n=>{
+  if(n===3){const aisle=document.createElement('div');aisle.className='seat-aisle';$('seatGrid').appendChild(aisle)}
   const id=r+n,b=$('seatGrid').appendChild(document.createElement('button'));
   const isPreBooked=!AVAILABLE_SEATS.has(id) && !releasedSeats.has(id) && !booked.has(id);
   const isBooked=isPreBooked||booked.has(id);
