@@ -109,8 +109,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .detail-actions{display:flex;gap:10px;padding:0 13px 13px}
 .detail-actions button{flex:1;border:0;border-radius:8px;padding:12px;font:700 14px Arial;color:#fff;cursor:pointer}
 .btn-print{background:#16a34a}.btn-cancel{background:#ff0000}
-#cancelModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
-#cancelModal.open{display:flex}
+#cancelModal,#viewModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#cancelModal.open,#viewModal.open{display:flex}
 .modal-card{background:#fff;border-radius:12px;width:420px;max-width:100%;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
 .modal-card .panel-head{background:#ff0000}
 .modal-card .panel-body{padding:18px;font-size:14.5px;line-height:1.55}
@@ -123,7 +123,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 #closeCancelBtn{background:#eee;color:#262626}
 .panel-body.detail-mode>*:not(.detail-panel){display:none!important}
 .detail-close{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;font-weight:800}
-@media print{#loginOverlay,#cancelModal,.detail-panel{display:none!important}}
+@media print{#loginOverlay,#cancelModal,#viewModal,.detail-panel{display:none!important}}
 </style></head>
 <body>
 <div id="loginOverlay">
@@ -134,6 +134,15 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
    <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username" placeholder="Mobile Number"></label>
    <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
    <button class="action primary" id="loginBtn" type="button" style="width:100%">Login</button>
+  </div>
+ </div>
+</div>
+<div id="viewModal">
+ <div class="login-card">
+  <div class="panel-head">Ticket</div>
+  <div class="panel-body">
+   <button class="action primary" id="viewTicketBtn" type="button" style="width:100%">View Ticket Details</button>
+   <button class="action" id="viewCancelBtn" type="button" style="width:100%;margin-top:10px">Cancel</button>
   </div>
  </div>
 </div>
@@ -407,13 +416,11 @@ function showDetailPanel(id){
    ['Route',JOURNEY.from+' \u2192 '+JOURNEY.to],['Journey',isoToDMY(journeyISO())+', '+JOURNEY.time],
    ['Boarding',JOURNEY.boarding],['Issued by','Other Counter']];
  }
- $('detailPanel').innerHTML=`<div class="detail-head"><span>${esc(head)}</span><button type="button" class="detail-close" id="detailCloseBtn" title="Back">✕</button></div>`
-  +`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
+ $('detailPanel').innerHTML=`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
   +`<div class="detail-actions"><button type="button" class="btn-print" id="detailPrintBtn">Print Ticket</button>`
   +`<button type="button" class="btn-cancel" id="detailCancelBtn">Cancel Ticket</button></div>`;
  $('detailPanel').classList.add('open');
  $('passengerPanelBody').classList.add('detail-mode');
- $('detailCloseBtn').onclick=hideDetailPanel;
  $('detailPrintBtn').onclick=()=>printDetailTicket(id);
  $('detailCancelBtn').onclick=()=>openCancelModal(id);
  $('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -473,7 +480,13 @@ async function cancelTicket(id){
 }
 $('agreeCheck').addEventListener('change',()=>{$('agreeCancelBtn').disabled=!$('agreeCheck').checked});
 $('closeCancelBtn').addEventListener('click',()=>$('cancelModal').classList.remove('open'));
-function onBookedSeatClick(id){showDetailPanel(id)}
+let pendingViewSeat=null;
+function onBookedSeatClick(id){
+ if(detailSeat===id&&$('detailPanel').classList.contains('open')){hideDetailPanel();return}
+ pendingViewSeat=id;$('viewModal').classList.add('open');
+}
+$('viewTicketBtn').addEventListener('click',()=>{$('viewModal').classList.remove('open');if(pendingViewSeat)showDetailPanel(pendingViewSeat)});
+$('viewCancelBtn').addEventListener('click',()=>$('viewModal').classList.remove('open'));
 function drawSeats(){
  refreshReleased();loadBooked();$('seatGrid').innerHTML='';
  rows.forEach(r=>[1,2,3,4].forEach(n=>{
@@ -485,7 +498,7 @@ function drawSeats(){
   b.textContent=id;b.dataset.seat=id;b.setAttribute('aria-describedby','seatTip');
   b.ariaLabel=isPreBooked?'Booked '+id:(isBooked?'Booked — click to reprint or release '+id:'Select '+id);
   b.onclick=()=>{
-   if(isPreBooked){showDetailPanel(id);return;}
+   if(isPreBooked){onBookedSeatClick(id);return;}
    if(isBooked){onBookedSeatClick(id);return;}
    hideDetailPanel();
    if(selected.has(id))selected.delete(id);else selected.add(id);
