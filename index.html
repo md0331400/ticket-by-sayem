@@ -94,7 +94,12 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .login-card .panel-head{text-align:center;font-size:16px}
 .login-card .panel-body{padding:18px}
 .login-error{display:none;background:#fdecec;border:1px solid #f3b8b8;color:#8f0000;border-radius:7px;padding:9px 11px;font-size:13px;margin-bottom:12px}
-#logoutBtn{border:2px solid var(--red);background:#fff;color:var(--red-dark);border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}
+.menu-wrap{position:relative}
+#menuBtn{border:2px solid var(--red);background:#fff;color:var(--red-dark);border-radius:8px;width:42px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.menu-dropdown{position:absolute;right:0;top:calc(100% + 6px);z-index:90;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);min-width:210px;padding:6px;display:none}
+.menu-dropdown.open{display:block}
+.menu-dropdown button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:10px 11px;font:600 14px Arial;color:var(--ink);border-radius:7px;cursor:pointer;text-align:left}
+.menu-dropdown button:hover{background:#f3f4f6}
 .detail-panel{display:none;margin-top:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .detail-panel.open{display:block}
 .detail-head{padding:10px 13px;font-weight:800;background:var(--red-dark);color:#fff;display:flex;justify-content:space-between}
@@ -125,10 +130,9 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="panel-head">Bus Ticket Login</div>
   <div class="panel-body">
    <div class="login-error" id="loginError"></div>
-   <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username" placeholder="01XXXXXXXXX (11 digit)"></label>
-   <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password dao"></label>
+   <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username"></label>
+   <label>Password<input id="loginPassword" type="password" autocomplete="current-password"></label>
    <button class="action primary" id="loginBtn" type="button" style="width:100%">Login</button>
-   <p class="note" style="margin-top:12px">Login chara ticket details dekha ba change kora jabe na.</p>
   </div>
  </div>
 </div>
@@ -137,9 +141,9 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="panel-head">Cancel Ticket</div>
   <div class="panel-body">
    <div id="cancelText"></div>
-   <label class="agree-row"><input type="checkbox" id="agreeCheck"><span>Ha, ami agree kori and mani. Kono somossa hoile ami daii thakbo.</span></label>
+   <label class="agree-row"><input type="checkbox" id="agreeCheck"><span>Yes, I agree and accept. If any problem occurs, I will be responsible.</span></label>
    <div class="modal-actions">
-    <button id="closeCancelBtn" type="button">Na, thak</button>
+    <button id="closeCancelBtn" type="button">No, keep it</button>
     <button id="agreeCancelBtn" type="button" disabled>I Agree</button>
    </div>
   </div>
@@ -147,8 +151,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 </div>
 <div class="app">
 <header>
-  <div><h1>Bus Ticket Booking</h1><div class="note" style="margin:5px 0 0">Select seat → enter passenger details → print ticket</div></div>
-  <div style="display:flex;gap:8px;align-items:center"><div class="date-badge" id="todayLabel">Today</div><button id="logoutBtn" type="button">Logout</button></div>
+  <h1>Bus Ticket Booking</h1>
+  <div style="display:flex;gap:8px;align-items:center"><div class="date-badge" id="todayLabel">Today</div><span class="menu-wrap"><button id="menuBtn" type="button" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button><span class="menu-dropdown" id="menuDropdown"><button id="menuSettingsBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Print Settings</button><button id="logoutBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button></span></span></div>
 </header>
 <div class="main">
 <section class="panel">
@@ -165,12 +169,11 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="grid2">
    <label>Journey date (DD-MM-YYYY)
     <span class="date-wrap">
-     <input id="journeyDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" autocomplete="off">
+     <input id="journeyDate" type="text" inputmode="numeric" maxlength="10" autocomplete="off">
      <span class="calendar" id="calendar"></span>
     </span>
-    <div class="note" id="journeyDateReadout" style="margin-top:4px"></div>
-   </label>
-   <label class="wide">Dropping point<input id="dropping" placeholder="Enter dropping point"></label>
+       </label>
+   <label class="wide">Dropping point<input id="dropping"></label>
   </div>
   <div class="seat-summary"><strong>Choose seat(s)</strong><span id="selectedCount">0 selected</span></div>
   <div class="seats" id="seatGrid"></div>
@@ -178,39 +181,37 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
    <span><i class="dot"></i>Available</span><span><i class="dot sel"></i>Selected</span>
    <span><i class="dot book"></i>Booked</span><span><i class="dot res"></i>Reserved</span>
   </div>
-  <p class="note">Booking details Firebase e save hoy. Ajke + gotokal er details dekha jabe, er ager gula auto delete hoye jay.</p>
  </div>
 </section>
 <section class="panel">
  <div class="panel-head">Passenger Details</div>
  <div class="panel-body" id="passengerPanelBody">
   <div class="detail-panel" id="detailPanel"></div>
-  <div id="passengerForms"><p class="note">Select one or more seats to enter passenger name and mobile number.</p></div>
+  <div id="passengerForms"></div>
   <div class="grid2">
    <label>Coach number<input id="coach" value="553" readonly></label>
-   <label>PNR number<input id="pnr" placeholder="Booking reference"></label>
+   <label>PNR number<input id="pnr"></label>
   </div>
   <div class="grid2">
    <label>Discount (Tk.)<input id="discount" type="number" min="0" step="0.01" value="0"></label>
-   <label>Serial No.<input id="serialNo" placeholder="e.g. 85101"></label>
+   <label>Serial No.<input id="serialNo"></label>
   </div>
   <div class="fi" style="margin-bottom:14px"><span class="fi-label">Issued on</span><span class="fi-value" id="issuedOnReadout">—</span></div>
   <label>Issued by<input id="issuedBy" value="Mizanur Rahman Miron" readonly></label>
   <div class="price"><span>Total fare</span><strong id="totalPrice">৳0.00</strong></div>
   <div class="price" style="margin-top:-6px"><span>Payable (after discount)</span><strong id="payablePrice">৳0.00</strong></div>
   <div class="actions">
-   <button class="action primary" id="printBtn" type="button">🖨 Print Ticket</button>
+   <button class="action primary" id="printBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print Ticket</button>
    <button class="action secondary" id="resetBtn" type="button">Reset Form</button>
   </div>
   <div class="status" id="status"></div>
-  <p class="note">Select seat(s), fill in passenger details, then click Print Ticket — it saves the booking and opens the print dialog in one step. If you need another copy of the same ticket, just click Print Ticket again without selecting new seats. Journey date DD-MM-YYYY format e type koro, default ajker date thake. Use the browser print dialog at 100% scale, no margins, and turn off headers/footers. Test alignment on plain paper first.</p>
  </div>
 </section>
 </div>
-<section class="panel">
+<section class="panel" id="settingsSection" style="display:none">
  <div class="panel-body">
-  <details class="settings">
-   <summary>Print alignment settings (adjust to match your preprinted ticket)</summary>
+  <details class="settings" open>
+   <summary>Print Settings</summary>
    <div class="settings-grid">
     <label>Paper / Ticket preset
      <select id="paperPreset">
@@ -234,9 +235,6 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
     <button class="action secondary" id="applySettingsBtn" type="button">Apply settings</button>
     <button class="action secondary" id="resetSettingsBtn" type="button">Reset to default</button>
    </div>
-   <p class="note">These control only the printed ticket's size and alignment. They are saved in this browser so you only need to tune them once per printer.</p>
-   <p class="note" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px">Testing this page yourself? Seats you printed earlier stay marked "Booked" (red) on reload — that's your own browser remembering them, not a bug. Use this to clear that test data:</p>
-   <button class="action secondary" id="clearTestDataBtn" type="button">Clear all test bookings (this browser)</button>
   </details>
  </div>
 </section>
@@ -273,7 +271,7 @@ function journeyISO(){return dmyToISO($('journeyDate').value)}
 $('journeyDate').value=isoToDMY(TODAY_ISO);
 $('todayLabel').textContent='System date: '+dateDMY();
 
-function refreshDateReadout(){$('journeyDateReadout').textContent='Date - Month - Year'}
+function refreshDateReadout(){}
 function refreshIssuedOn(){$('issuedOnReadout').textContent=dateDMY()}
 
 $('journeyDate').addEventListener('input',()=>{
@@ -283,7 +281,7 @@ $('journeyDate').addEventListener('input',()=>{
 $('journeyDate').addEventListener('change',()=>{
  let v=journeyISO();
  if(!v||v<TODAY_ISO){
-  alert('Journey date DD-MM-YYYY format e dao, past date hbe na. Ajker date boshaia dilam.');
+  alert('Enter the journey date as DD-MM-YYYY. Past dates are not allowed. Reset to today.');
   $('journeyDate').value=isoToDMY(TODAY_ISO);
  }
  selected.clear();lastBooking=null;
@@ -419,7 +417,7 @@ function showDetailPanel(id){
 }
 function hideDetailPanel(){detailSeat=null;$('detailPanel').classList.remove('open');$('detailPanel').innerHTML='';$('passengerPanelBody').classList.remove('detail-mode')}
 function printDetailTicket(id){
- if(!currentUser){alert('Age login koro.');return}
+ if(!currentUser){alert('Please log in first.');return}
  const rec=getBookingForSeat(id);
  const b=rec||{passengers:[{seat:id,name:'',mobile:''}],seats:[id],coach:JOURNEY.coach,pnr:'',
   date:journeyISO(),dateDMY:$('journeyDate').value,time:JOURNEY.time,from:JOURNEY.from,to:JOURNEY.to,
@@ -435,7 +433,7 @@ function openCancelModal(id){
  if(rec){
   // Nijer book kora ticket: shudhu sure popup, agree tick lagbe na
   $('cancelText').innerHTML=`<strong>Are you sure?</strong><br><br>`
-   +`Seat: <strong>${esc(seats.join(', '))}</strong>${seats.length>1?' — eksathe book kora sob seat cancel hbe.':''}`;
+   +`Seat: <strong>${esc(seats.join(', '))}</strong>${seats.length>1?' — all seats booked together will be cancelled.':''}`;
   agreeRow.style.display='none';
   $('closeCancelBtn').textContent='Cancel';
   $('agreeCancelBtn').textContent='OK';
@@ -444,9 +442,9 @@ function openCancelModal(id){
   // Other counter er ticket: warning + tick + I Agree
   $('cancelText').innerHTML=`<strong>Are you sure to cancel this ticket?</strong><br><br>`
    +`Seat: <strong>${esc(seats.join(', '))}</strong><br><br>`
-   +`Eita tmr under er na. Jdi kono somossa hoy tahle tmi daii thakbe. Tmi ki eita te agree kro and mano?`;
+   +`This ticket is not under you. If any problem occurs, you will be responsible. Do you agree and accept?`;
   agreeRow.style.display='flex';
-  $('closeCancelBtn').textContent='Na, thak';
+  $('closeCancelBtn').textContent='No, keep it';
   $('agreeCancelBtn').textContent='I Agree';
   $('agreeCheck').checked=false;$('agreeCancelBtn').disabled=true;
  }
@@ -465,9 +463,9 @@ async function cancelTicket(id){
   }
   $('cancelModal').classList.remove('open');hideDetailPanel();
   $('status').style.display='block';
-  $('status').textContent=rec?`Ticket cancel hoise. Seat ${(rec.seats||[]).join(', ')} ekhn white/available.`:`Seat ${id} cancel hoise, ekhn white/available.`;
+  $('status').textContent=rec?`Ticket cancelled. Seat ${(rec.seats||[]).join(', ')} is now available.`:`Seat ${id} cancelled and is now available.`;
  }catch(e){
-  alert('Cancel hoilo na: '+e.message);
+  alert('Cancel failed: '+e.message);
  }finally{btn.textContent=getBookingForSeat(id)?'OK':'I Agree';btn.disabled=false}
 }
 $('agreeCheck').addEventListener('change',()=>{$('agreeCancelBtn').disabled=!$('agreeCheck').checked});
@@ -556,10 +554,10 @@ function drawPassengerForms(){
  if(prevMobile)savedPassengerMobile=prevMobile.value;
  const root=$('passengerForms');root.innerHTML='';
  const seats=[...selected].sort();
- if(!seats.length){root.innerHTML='<p class="note">Select one or more seats to enter passenger name and mobile number.</p>';return}
+ if(!seats.length){root.innerHTML='';return}
  if(isSinglePassengerMode()){
   const box=document.createElement('div');box.className='passenger';
-  box.innerHTML=`<h3>Customer — Seats: ${seats.join(', ')} (${seats.length} seat${seats.length>1?'s':''})</h3><div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name" placeholder="Name dile dao, na dileo hbe"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX (11 digit)"></label></div>`;
+  box.innerHTML=`<h3>Customer — Seats: ${seats.join(', ')} (${seats.length} seat${seats.length>1?'s':''})</h3><div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11"></label></div>`;
   const nameInput=box.querySelector('#sharedPassengerName');
   const mob=box.querySelector('#sharedPassengerMobile');
   nameInput.value=savedPassengerName; mob.value=savedPassengerMobile;
@@ -570,7 +568,7 @@ function drawPassengerForms(){
  }
  seats.forEach((seat,i)=>{
   const box=document.createElement('div');box.className='passenger';
-  box.innerHTML=`<h3>Passenger ${i+1} — Seat ${seat}</h3><div class="grid2"><label>Passenger name<input data-seat="${seat}" data-field="name" placeholder="Passenger name"></label><label>Mobile number<input data-seat="${seat}" data-field="mobile" inputmode="tel" placeholder="01XXXXXXXXX"></label></div>`;
+  box.innerHTML=`<h3>Passenger ${i+1} — Seat ${seat}</h3><div class="grid2"><label>Passenger name<input data-seat="${seat}" data-field="name"></label><label>Mobile number<input data-seat="${seat}" data-field="mobile" inputmode="tel"></label></div>`;
   root.appendChild(box);
  });
 }
@@ -602,8 +600,8 @@ function makeHeader(route){return `<div class="print-route">${esc(route)}</div>`
 // does not block window.print() as a pop-up).
 async function buildAndSaveBooking(){
  const passengers=getPassengers();
- if(passengers.some(p=>!/^\d{11}$/.test(p.mobile))){alert('Mobile number must be 11 digit. Name optional, kintu number ditei hbe.');return null}
- if(!journeyISO()||journeyISO()<TODAY_ISO){alert('Journey date DD-MM-YYYY format e dao, past date hbe na.');return null}
+ if(passengers.some(p=>!/^\d{11}$/.test(p.mobile))){alert('Mobile number must be 11 digits. Name is optional, but the number is required.');return null}
+ if(!journeyISO()||journeyISO()<TODAY_ISO){alert('Enter the journey date as DD-MM-YYYY. Past dates are not allowed.');return null}
  refreshIssuedOn();
  const now=new Date();
  const total=selected.size*JOURNEY.fare;
@@ -618,7 +616,7 @@ async function buildAndSaveBooking(){
  try{
   const ref=await db.collection('bookings').add({...b,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser?(currentUser.email||'').replace('@ticket.local',''):''});
   b.docId=ref.id;
- }catch(e){alert('Firebase e save hoilo na, print bondho rakhlam: '+e.message);return null}
+ }catch(e){alert('Could not save to Firebase, print stopped: '+e.message);return null}
  fillPrintCopiesFromBooking(b);
  cloudBookings.push(b);
  booked=new Set([...booked,...b.seats]);
@@ -632,12 +630,12 @@ function hasValidPrintContent(){
  return Boolean(lastBooking) && ['printLeft','printMiddle','printRight'].every(id=>$(id)&&$(id).innerHTML.trim().length>0);
 }
 async function printTicketAction(){
- if(!currentUser){alert('Age login koro.');return}
+ if(!currentUser){alert('Please log in first.');return}
  if(selected.size){
   const b=await buildAndSaveBooking();
   if(!b){document.body.classList.remove('can-print');return}
   document.body.classList.add('can-print');
-  $('status').style.display='block';$('status').textContent='Booking Firebase e save hoise. Opening print dialog…';
+  $('status').style.display='block';$('status').textContent='Booking saved. Opening print dialog…';
   window.print();
  } else if(hasValidPrintContent()){
   document.body.classList.add('can-print');
@@ -656,24 +654,12 @@ window.addEventListener('beforeprint',()=>{
 $('printBtn').addEventListener('click',printTicketAction);
 $('resetBtn').addEventListener('click',()=>{
  selected.clear();lastBooking=null;savedPassengerName='';savedPassengerMobile='';document.body.classList.remove('can-print');$('status').style.display='none';
- $('passengerForms').innerHTML='<p class="note">Select one or more seats to enter passenger name and mobile number.</p>';
+ $('passengerForms').innerHTML='';
  ['pnr','dropping','serialNo'].forEach(id=>$(id).value='');
  $('discount').value='0';
  $('journeyDate').value=isoToDMY(TODAY_ISO);refreshDateReadout();refreshIssuedOn();
  drawSeats();updatePrice();
 });
-$('clearTestDataBtn').addEventListener('click',async()=>{
- if(!confirm('Firebase er sob booking + released seat delete hbe (all dates). Use this only while testing. Continue?'))return;
- try{
-  for(const col of ['bookings','releasedSeats']){
-   const snap=await db.collection(col).get();
-   const batch=db.batch();snap.forEach(d=>batch.delete(d.ref));await batch.commit();
-  }
- }catch(e){alert('Delete hoilo na: '+e.message);return}
- selected.clear();lastBooking=null;hideDetailPanel();document.body.classList.remove('can-print');$('status').style.display='none';
- drawSeats();updatePrice();
-});
-
 // ---- adjustable print layout ----
 const DEFAULT_PRINT_SETTINGS={w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600};
 function loadPrintSettings(){try{const raw=JSON.parse(localStorage.getItem('ticket-print-settings')||'{}');if(raw && raw.v===9)return {...DEFAULT_PRINT_SETTINGS,...raw};return {...DEFAULT_PRINT_SETTINGS,v:9}}catch(e){return {...DEFAULT_PRINT_SETTINGS,v:2}}}
@@ -739,20 +725,19 @@ const firebaseConfig = {
 };
 function yesterdayISO(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function cleanupOldDetails(){
- // Ajke + gotokal thakbe, er ager sob delete. Weekly check o ekhanei hoy.
+ // Keep today and yesterday; delete older (blocked) dates from Firestore.
  const cutoff=yesterdayISO();
  for(const col of ['bookings','releasedSeats']){
   const snap=await db.collection(col).where('date','<',cutoff).get();
   if(!snap.empty){const batch=db.batch();snap.forEach(d=>batch.delete(d.ref));await batch.commit()}
  }
- try{await db.collection('meta').doc('cleanup').set({lastCleanup:new Date().toISOString()},{merge:true})}catch(e){}
 }
 function startCloudSync(){
  const cutoff=yesterdayISO();
  db.collection('bookings').where('date','>=',cutoff).onSnapshot(snap=>{
   cloudBookings=snap.docs.map(d=>({docId:d.id,...d.data()}));
   drawSeats();if(detailSeat)showDetailPanel(detailSeat);
- },e=>{$('status').style.display='block';$('status').textContent='Firebase load problem: '+e.message});
+ },e=>{$('status').style.display='block';$('status').textContent='Firebase load error: '+e.message});
  db.collection('releasedSeats').where('date','>=',cutoff).onSnapshot(snap=>{
   releasedSeats=new Set(snap.docs.map(d=>d.data()).filter(r=>r.date===journeyISO()).map(r=>r.seat));
   drawSeats();
@@ -775,21 +760,29 @@ if(window.firebase){
   }
  });
  $('loginBtn').addEventListener('click',async()=>{
-  const btn=$('loginBtn');btn.disabled=true;btn.textContent='Login hocche...';
+  const btn=$('loginBtn');btn.disabled=true;btn.textContent='Logging in...';
   $('loginError').style.display='none';
   try{
    const number=$('loginEmail').value.replace(/\D/g,'');
    if(!/^\d{11}$/.test(number))throw new Error('number');
    await firebase.auth().signInWithEmailAndPassword(number+'@ticket.local',$('loginPassword').value);
   }catch(e){
-   $('loginError').textContent='Login hoilo na. Number (11 digit) ar password thik ache kina dekho.';
+   $('loginError').textContent='Login failed. Check your number (11 digits) and password.';
    $('loginError').style.display='block';
   }finally{btn.disabled=false;btn.textContent='Login'}
  });
  $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
  $('logoutBtn').addEventListener('click',()=>firebase.auth().signOut());
+$('menuBtn').addEventListener('click',e=>{e.stopPropagation();$('menuDropdown').classList.toggle('open')});
+document.addEventListener('click',e=>{if(!$('menuDropdown').contains(e.target))$('menuDropdown').classList.remove('open')});
+$('menuSettingsBtn').addEventListener('click',()=>{
+ $('menuDropdown').classList.remove('open');
+ const sec=$('settingsSection');
+ sec.style.display=sec.style.display==='none'?'block':'none';
+ if(sec.style.display==='block')sec.scrollIntoView({behavior:'smooth'});
+});
 } else {
- $('loginError').textContent='Firebase load hoilo na. Internet connection check koro.';
+ $('loginError').textContent='Firebase could not load. Check your internet connection.';
  $('loginError').style.display='block';
 }
 </script>
