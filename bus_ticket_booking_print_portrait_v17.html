@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bus Ticket Booking & Print</title>
+<style>
+:root{--red:#e60000;--red-dark:#b30000;--line:#dcdcdc;--ink:#262626}
+*{box-sizing:border-box}body{margin:0;background:#f4f4f4;color:var(--ink);font:14px Arial,sans-serif}
+.app{max-width:1180px;margin:22px auto;padding:0 15px;display:none}
+body.logged-in .app{display:block}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h1{font-size:22px;margin:0;color:var(--red-dark)}.date-badge{background:#fff;border:2px solid var(--red);color:var(--red-dark);padding:9px 12px;border-radius:8px;font-weight:700}
+.main{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.panel-head{padding:12px 14px;background:var(--red);color:#fff;border-bottom:3px solid var(--red-dark);font-weight:700}
+.panel-body{padding:14px}
+label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:10px}
+input,select{width:100%;margin-top:5px;padding:10px;border:1px solid #c9c9c9;border-radius:6px;font:14px Arial;background:#fff;color:#222}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.date-wrap{position:relative}
+.calendar{position:absolute;top:calc(100% + 4px);left:0;z-index:60;width:264px;background:#fff;border:1px solid #dcdcdc;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:10px;display:none}
+.calendar.open{display:block}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-title{font-weight:800;color:var(--red-dark)}
+.cal-nav{width:32px;height:32px;border:1px solid #dcdcdc;border-radius:7px;background:#fff;font-size:16px;cursor:pointer;color:var(--red-dark)}
+.cal-nav:disabled{opacity:.35;cursor:not-allowed}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-dow{font-size:11px;font-weight:700;color:#888;padding:4px 0}
+.cal-day{height:32px;border:0;border-radius:7px;background:#fff;font:600 13px Arial;cursor:pointer;color:#262626}
+.cal-day:hover:not(:disabled){background:#f3f4f6}
+.cal-day.today{outline:2px solid var(--red);outline-offset:-2px}
+.cal-day.selected{background:var(--red);color:#fff}
+.cal-day:disabled{color:#c4c4c4;cursor:not-allowed}
+.cal-empty{height:32px}
+.grid2 label.wide{grid-column:1 / -1}
+/* Fixed journey info: displayed as plain read-only facts, not editable inputs */
+.fixed-info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.fi{background:#f3f4f6;border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.fi.wide{grid-column:1 / -1}
+.fi-label{display:block;font-size:11px;font-weight:700;color:var(--red-dark);text-transform:uppercase;letter-spacing:.03em}
+.fi-value{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
+.seat-summary{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;background:#f3f4f6;padding:10px;border-radius:7px}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:9px;max-width:340px;margin:0 auto}
+.seat{height:43px;border:1px solid #c7d0d8;border-radius:5px;background:#fff;font-weight:700;color:#39434c;cursor:pointer}
+.seat.selected{background:#16a34a;border-color:#15803d;color:#fff}
+.seat.booked{background:#ff0000;color:#fff;border-color:#cc0000;cursor:not-allowed}
+.seat.reserved{background:#e6c6a2;color:#65411e;cursor:not-allowed}
+.seat:disabled{opacity:1}
+.seat:hover,.seat:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.seat-tip{position:fixed;z-index:80;width:270px;max-width:calc(100vw - 16px);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.22);overflow:hidden;pointer-events:none;display:none}
+.seat-tip.open{display:block}
+.tip-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;font-weight:700;background:#f3f4f6;color:var(--ink)}
+.tip-head.booked{background:var(--red-dark);color:#fff}.tip-head.selected{background:#15803d;color:#fff}
+.tip-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;padding:10px 11px;font-size:12.5px;line-height:1.4}
+.tip-body dt{color:#5b6570}.tip-body dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.tip-hint{padding:7px 11px;border-top:1px solid var(--line);font-size:12px;color:#5b6570}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:15px;color:#666;font-size:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle;background:#fff;border:1px solid #aaa}
+.dot.sel{background:#16a34a;border-color:#15803d}.dot.book{background:#ff0000;border-color:#cc0000}.dot.res{background:#e6c6a2}
+.passenger{border:1px solid #e0e4e8;border-radius:8px;padding:11px;margin-bottom:10px}
+.passenger h3{font-size:13px;margin:0 0 8px}
+.passenger .grid2{gap:8px}
+.price{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f3f4f6;border-radius:7px;font-weight:700;margin:8px 0 12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button.action{border:0;border-radius:7px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.action:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--red);color:#fff}.secondary{background:#e8edf2;color:#26313b}
+.note{font-size:12px;color:#68727d;line-height:1.5;margin:12px 0 0}
+.status{padding:10px;border-radius:7px;background:#eff7e8;color:#315a12;margin:10px 0;display:none}
+.hidden{display:none!important}
+details.settings{font-size:13px}
+details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(--red-dark)}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.settings-grid label{margin-bottom:0}
+.settings-grid input{margin-top:5px}
+@media(max-width:850px){.main{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.fixed-info{grid-template-columns:1fr}}
+/* Print-time behaviour that never changes: hide the booking UI, show only the ticket overlay.
+   The actual ticket geometry (size/offset/font/spacing) is generated into #dynamicPrintCSS
+   by applyPrintSettings() below, so it can be tuned from the Print Alignment panel without
+   editing code. */
+#printTicket{display:none}
+@media print{
+ body>*{display:none!important}
+ body.can-print #printTicket{display:grid!important}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>
+#loginOverlay{position:fixed;inset:0;z-index:200;background:#f4f4f4;display:flex;align-items:center;justify-content:center;padding:16px}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);width:340px;max-width:100%;overflow:hidden}
+.login-card .panel-head{text-align:center;font-size:16px}
+.login-card .panel-body{padding:18px}
+.login-error{display:none;background:#fdecec;border:1px solid #f3b8b8;color:#8f0000;border-radius:7px;padding:9px 11px;font-size:13px;margin-bottom:12px}
+#logoutBtn{border:2px solid var(--red);background:#fff;color:var(--red-dark);border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}
+.detail-panel{display:none;margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.detail-panel.open{display:block}
+.detail-head{padding:10px 13px;font-weight:800;background:var(--red-dark);color:#fff;display:flex;justify-content:space-between}
+.detail-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:12px 13px;font-size:13.5px}
+.detail-body dt{color:#5b6570}.detail-body dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.detail-actions{display:flex;gap:10px;padding:0 13px 13px}
+.detail-actions button{flex:1;border:0;border-radius:8px;padding:12px;font:700 14px Arial;color:#fff;cursor:pointer}
+.btn-print{background:#16a34a}.btn-cancel{background:#ff0000}
+#cancelModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#cancelModal.open{display:flex}
+.modal-card{background:#fff;border-radius:12px;width:420px;max-width:100%;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.modal-card .panel-head{background:#ff0000}
+.modal-card .panel-body{padding:18px;font-size:14.5px;line-height:1.55}
+.agree-row{display:flex;gap:9px;align-items:flex-start;margin:16px 0;font-weight:700;cursor:pointer}
+.agree-row input{width:auto;margin-top:3px;transform:scale(1.25)}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;border:0;border-radius:8px;padding:12px;font:700 14px Arial;cursor:pointer}
+#agreeCancelBtn{background:#ff0000;color:#fff}
+#agreeCancelBtn:disabled{background:#d8d8d8;color:#888;cursor:not-allowed}
+#closeCancelBtn{background:#eee;color:#262626}
+@media print{#loginOverlay,#cancelModal,.detail-panel{display:none!important}}
+</style></head>
+<body>
+<div id="loginOverlay">
+ <div class="login-card">
+  <div class="panel-head">Bus Ticket Login</div>
+  <div class="panel-body">
+   <div class="login-error" id="loginError"></div>
+   <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username" placeholder="01XXXXXXXXX (11 digit)"></label>
+   <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password dao"></label>
+   <button class="action primary" id="loginBtn" type="button" style="width:100%">Login</button>
+   <p class="note" style="margin-top:12px">Login chara ticket details dekha ba change kora jabe na.</p>
+  </div>
+ </div>
+</div>
+<div id="cancelModal">
+ <div class="modal-card">
+  <div class="panel-head">Cancel Ticket</div>
+  <div class="panel-body">
+   <div id="cancelText"></div>
+   <label class="agree-row"><input type="checkbox" id="agreeCheck"><span>Ha, ami agree kori and mani. Kono somossa hoile ami daii thakbo.</span></label>
+   <div class="modal-actions">
+    <button id="closeCancelBtn" type="button">Na, thak</button>
+    <button id="agreeCancelBtn" type="button" disabled>I Agree</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="app">
+<header>
+  <div><h1>Bus Ticket Booking</h1><div class="note" style="margin:5px 0 0">Select seat → enter passenger details → print ticket</div></div>
+  <div style="display:flex;gap:8px;align-items:center"><div class="date-badge" id="todayLabel">Today</div><button id="logoutBtn" type="button">Logout</button></div>
+</header>
+<div class="main">
+<section class="panel">
+ <div class="panel-head">Journey & Seat Selection</div>
+ <div class="panel-body">
+  <div class="fixed-info">
+   <div class="fi"><span class="fi-label">From</span><span class="fi-value" id="fi-from">Dhaka</span></div>
+   <div class="fi"><span class="fi-label">To</span><span class="fi-value" id="fi-to">Chittagong</span></div>
+   <div class="fi"><span class="fi-label">Departure time</span><span class="fi-value" id="fi-time">11:00 PM</span></div>
+   <div class="fi"><span class="fi-label">Seat fare</span><span class="fi-value" id="fi-fare">৳750 / seat</span></div>
+   <div class="fi"><span class="fi-label">Coach no</span><span class="fi-value">553</span></div>
+   <div class="fi wide"><span class="fi-label">Boarding point</span><span class="fi-value" id="fi-boarding">Kachukhet Bus Point</span></div>
+  </div>
+  <div class="grid2">
+   <label>Journey date (DD-MM-YYYY)
+    <span class="date-wrap">
+     <input id="journeyDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" autocomplete="off">
+     <span class="calendar" id="calendar"></span>
+    </span>
+    <div class="note" id="journeyDateReadout" style="margin-top:4px"></div>
+   </label>
+   <label class="wide">Dropping point<input id="dropping" placeholder="Enter dropping point"></label>
+  </div>
+  <div class="seat-summary"><strong>Choose seat(s)</strong><span id="selectedCount">0 selected</span></div>
+  <div class="seats" id="seatGrid"></div>
+  <div class="detail-panel" id="detailPanel"></div>
+  <div class="legend">
+   <span><i class="dot"></i>Available</span><span><i class="dot sel"></i>Selected</span>
+   <span><i class="dot book"></i>Booked</span><span><i class="dot res"></i>Reserved</span>
+  </div>
+  <p class="note">Booking details Firebase e save hoy. Ajke + gotokal er details dekha jabe, er ager gula auto delete hoye jay.</p>
+ </div>
+</section>
+<section class="panel">
+ <div class="panel-head">Passenger Details</div>
+ <div class="panel-body">
+  <div id="passengerForms"><p class="note">Select one or more seats to enter passenger name and mobile number.</p></div>
+  <div class="grid2">
+   <label>Coach number<input id="coach" value="553" readonly></label>
+   <label>PNR number<input id="pnr" placeholder="Booking reference"></label>
+  </div>
+  <div class="grid2">
+   <label>Discount (Tk.)<input id="discount" type="number" min="0" step="0.01" value="0"></label>
+   <label>Serial No.<input id="serialNo" placeholder="e.g. 85101"></label>
+  </div>
+  <div class="fi" style="margin-bottom:14px"><span class="fi-label">Issued on</span><span class="fi-value" id="issuedOnReadout">—</span></div>
+  <label>Issued by<input id="issuedBy" value="Mizanur Rahman Miron" readonly></label>
+  <div class="price"><span>Total fare</span><strong id="totalPrice">৳0.00</strong></div>
+  <div class="price" style="margin-top:-6px"><span>Payable (after discount)</span><strong id="payablePrice">৳0.00</strong></div>
+  <div class="actions">
+   <button class="action primary" id="printBtn" type="button">🖨 Print Ticket</button>
+   <button class="action secondary" id="resetBtn" type="button">Reset Form</button>
+  </div>
+  <div class="status" id="status"></div>
+  <p class="note">Select seat(s), fill in passenger details, then click Print Ticket — it saves the booking and opens the print dialog in one step. If you need another copy of the same ticket, just click Print Ticket again without selecting new seats. Journey date DD-MM-YYYY format e type koro, default ajker date thake. Use the browser print dialog at 100% scale, no margins, and turn off headers/footers. Test alignment on plain paper first.</p>
+ </div>
+</section>
+</div>
+<section class="panel">
+ <div class="panel-body">
+  <details class="settings">
+   <summary>Print alignment settings (adjust to match your preprinted ticket)</summary>
+   <div class="settings-grid">
+    <label>Paper / Ticket preset
+     <select id="paperPreset">
+      <option value="custom">Custom / Saved</option>
+      <option value="3-copy">Preprinted 3-Copy (320 × 150 mm)</option>
+      <option value="letter-port">US Letter Portrait (8.5×11 in / 215.9 × 279.4 mm)</option>
+      <option value="letter-land">US Letter Landscape (8.5×11 in / 279.4 × 215.9 mm)</option>
+      <option value="a4-land">A4 Landscape (297 × 210 mm)</option>
+     </select>
+    </label>
+    <label>Ticket width (mm)<input id="pw" type="number" min="100" max="500" step="0.1"></label>
+    <label>Ticket height (mm)<input id="ph" type="number" min="60" max="400" step="0.1"></label>
+    <label>Horizontal offset (mm)<input id="pox" type="number" min="-50" max="50" step="0.5"></label>
+    <label>Vertical offset (mm)<input id="poy" type="number" min="0" max="200" step="0.5"></label>
+    <label>Font size – side copies (pt)<input id="pfs" type="number" min="5" max="16" step="0.1"></label>
+    <label>Font size – middle copy (pt)<input id="pfm" type="number" min="5" max="18" step="0.1"></label>
+    <label>Line spacing (mm)<input id="pls" type="number" min="0" max="5" step="0.1"></label>
+    <label>Text boldness (400–900)<input id="pfw" type="number" min="400" max="900" step="100"></label>
+   </div>
+   <div class="actions" style="margin-top:12px">
+    <button class="action secondary" id="applySettingsBtn" type="button">Apply settings</button>
+    <button class="action secondary" id="resetSettingsBtn" type="button">Reset to default</button>
+   </div>
+   <p class="note">These control only the printed ticket's size and alignment. They are saved in this browser so you only need to tune them once per printer.</p>
+   <p class="note" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px">Testing this page yourself? Seats you printed earlier stay marked "Booked" (red) on reload — that's your own browser remembering them, not a bug. Use this to clear that test data:</p>
+   <button class="action secondary" id="clearTestDataBtn" type="button">Clear all test bookings (this browser)</button>
+  </details>
+ </div>
+</section>
+</div>
+<div class="seat-tip" id="seatTip" role="tooltip"></div>
+<div id="printTicket">
+ <div class="print-copy print-left" id="printLeft"></div>
+ <div class="print-copy print-mid" id="printMiddle"></div>
+ <div class="print-copy print-right" id="printRight"></div>
+</div>
+<style id="dynamicPrintCSS"></style>
+<script>
+const $=id=>document.getElementById(id);
+const rows='ABCDEFGHI'.split('');
+const AVAILABLE_SEATS=new Set(['A1','A2','D3','D4','E1','E2','E3','E4','H1','H2','I1','I2']);
+let selected=new Set(), booked=new Set(), lastBooking=null;
+let savedPassengerName='', savedPassengerMobile='';
+let cloudBookings=[], releasedSeats=new Set(), detailSeat=null, db=null, currentUser=null;
+
+// ---- fixed journey facts: never editable, never read from form inputs ----
+const JOURNEY={from:'Dhaka',to:'Chittagong',time:'11:00 PM',reporting:'10:40 PM',coach:'553',boarding:'Kachukhet Bus Point',fare:750,issuedBy:'Mizanur Rahman Miron'};
+
+// ---- date helpers ----
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function isoToDMY(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}-${m}-${y}`}
+function dateDMY(d=new Date()){return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
+const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function printDateLong(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return `${d} ${MONTHS_SHORT[m-1]} ${y}`}
+function timeAMPM(d=new Date()){let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0');const ap=h>=12?'PM':'AM';h=h%12;if(h===0)h=12;return `${h}:${m} ${ap}`}
+
+const TODAY_ISO=todayISO();
+function dmyToISO(v){const m=String(v||'').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';return `${y}-${m[2]}-${m[1]}`}
+function journeyISO(){return dmyToISO($('journeyDate').value)}
+$('journeyDate').value=isoToDMY(TODAY_ISO);
+$('todayLabel').textContent='System date: '+dateDMY();
+
+function refreshDateReadout(){$('journeyDateReadout').textContent='Date - Month - Year'}
+function refreshIssuedOn(){$('issuedOnReadout').textContent=dateDMY()}
+
+$('journeyDate').addEventListener('input',()=>{
+ const digits=$('journeyDate').value.replace(/\D/g,'').slice(0,8);
+ $('journeyDate').value=digits.length>4?digits.slice(0,2)+'-'+digits.slice(2,4)+'-'+digits.slice(4):digits.length>2?digits.slice(0,2)+'-'+digits.slice(2):digits;
+});
+$('journeyDate').addEventListener('change',()=>{
+ let v=journeyISO();
+ if(!v||v<TODAY_ISO){
+  alert('Journey date DD-MM-YYYY format e dao, past date hbe na. Ajker date boshaia dilam.');
+  $('journeyDate').value=isoToDMY(TODAY_ISO);
+ }
+ selected.clear();lastBooking=null;
+ drawSeats();drawPassengerForms();updatePrice();refreshDateReadout();
+});
+
+// ---- calendar picker: click date field, select a day ----
+const MONTHS_LONG=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let calYear,calMonth;
+function openCalendar(){
+ const iso=journeyISO()||TODAY_ISO;const [y,m]=iso.split('-').map(Number);
+ calYear=y;calMonth=m-1;renderCalendar();$('calendar').classList.add('open');
+}
+function closeCalendar(){$('calendar').classList.remove('open')}
+function renderCalendar(){
+ const first=new Date(calYear,calMonth,1),startDay=first.getDay();
+ const days=new Date(calYear,calMonth+1,0).getDate();
+ const sel=journeyISO();
+ const today=new Date();const isThisMonth=calYear===today.getFullYear()&&calMonth===today.getMonth();
+ let h=`<span class="cal-head"><button type="button" class="cal-nav" id="calPrev" ${isThisMonth?'disabled':''}>&#8249;</button><span class="cal-title">${MONTHS_LONG[calMonth]} ${calYear}</span><button type="button" class="cal-nav" id="calNext">&#8250;</button></span><span class="cal-grid">`;
+ h+=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<span class="cal-dow">${d}</span>`).join('');
+ for(let i=0;i<startDay;i++)h+='<span class="cal-empty"></span>';
+ for(let d=1;d<=days;d++){
+  const iso=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const cls='cal-day'+(iso===TODAY_ISO?' today':'')+(iso===sel?' selected':'');
+  h+=`<button type="button" class="${cls}" data-date="${iso}" ${iso<TODAY_ISO?'disabled':''}>${d}</button>`;
+ }
+ h+='</span>';
+ $('calendar').innerHTML=h;
+ $('calPrev').onclick=e=>{e.stopPropagation();calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()};
+ $('calNext').onclick=e=>{e.stopPropagation();calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()};
+ $('calendar').querySelectorAll('.cal-day:not(:disabled)').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();
+  $('journeyDate').value=isoToDMY(b.dataset.date);
+  closeCalendar();
+  $('journeyDate').dispatchEvent(new Event('change'));
+ });
+}
+$('journeyDate').addEventListener('click',openCalendar);
+document.addEventListener('click',e=>{if(!$('calendar').contains(e.target)&&e.target!==$('journeyDate'))closeCalendar()});
+
+// ---- seat map / local storage ----
+function seatKey(){return journeyISO()+'|'+JOURNEY.time}
+function loadBooked(){
+ booked=new Set();
+ cloudBookings.filter(r=>r.date===journeyISO()).forEach(r=>(r.seats||[]).forEach(x=>booked.add(x)));
+}
+function saveBooked(){}
+function saveBookingRecord(b){}
+
+function getBookingForSeat(seatId){
+ return cloudBookings.find(r=>r.date===journeyISO() && Array.isArray(r.seats) && r.seats.includes(seatId))||null;
+}
+function fillPrintCopiesFromBooking(b){
+ const uniqueNames=[...new Set((b.passengers||[]).map(p=>p.name).filter(Boolean))];
+ const uniqueMobiles=[...new Set((b.passengers||[]).map(p=>p.mobile).filter(Boolean))];
+ const names=uniqueNames.join(', ');
+ const mobiles=uniqueMobiles.join(', ');
+ const seatList=b.seats||[];
+ const seatsSide=seatList.map(x=>'['+x+']').join(' ');
+ const seatsMid=seatList.map(x=>'['+x+']').join('');
+ const coach=b.coach?'['+b.coach.replace(/^\[|\]$/g,'')+']':'';
+ const issuedOn=(b.issuedAt||'').split(',')[0]||printDateLong(TODAY_ISO);
+ const seatFare='TK. '+Number(b.total ?? b.fare ?? JOURNEY.fare).toFixed(2);
+ const totalFare='TK. '+Number(b.payable ?? b.total ?? 0).toFixed(2);
+ const name=names.toUpperCase();
+ const sideLines=withMobile=>[
+  makeLine('Name',name),
+  ...(withMobile?[makeLine('Mobile',mobiles)]:[]),
+  makeLine('Coach',coach),
+  makeLine('Seats',seatsSide),
+  makeLine('Date',printDateLong(b.date)),
+  makeLine('Time',b.time),
+  makeLine('Seat Fare',seatFare),
+  makeLine('Total Fare',totalFare),
+  makeLine('PNR',b.pnr),
+  makeLine('From',b.from),
+  makeLine('To',b.to),
+  makeLine('Boarding',b.boarding),
+  makeLine('Dropping',b.dropping||''),
+  makeLine('Issued On',issuedOn),
+  makeLine('Issued By',b.issuedBy||''),
+  makeLine(withMobile?'### Serial No.':'Serial No.',b.serialNo||'')
+ ].join('');
+ const midLeft=[
+  makeLine('Name',name),makeLine('Coach',coach),
+  makeLine('Departure Time',b.time),makeLine('Seat Fare',seatFare),
+  makeLine('Seats',seatsMid),makeLine('From',b.from),
+  makeLine('Boarding',b.boarding),makeLine('Issued On',issuedOn)
+ ].join('');
+ const midRight=[
+  makeLine('PNR',b.pnr),makeLine('Journey Date',printDateLong(b.date)),
+  makeLine('Reporting Time',JOURNEY.reporting),makeLine('Total Fare',totalFare),
+  makeLine('To',b.to),makeLine('Dropping',b.dropping||''),
+  makeLine('Issued By',b.issuedBy||'')
+ ].join('');
+ const printedBy=b.issuedBy?` | Printed By: ${esc(b.issuedBy.toUpperCase())} (agents)`:'';
+ const midHtml=`<div class="mid-cols"><div>${midLeft}</div><div class="mid-right">${midRight}</div></div>`
+  +`<div class="mid-foot">ঘরে বসে বাসের টিকিট কিনুন সহজে, কল করুন Shohoz.com @ 16374</div>`
+  +`<div class="mid-serial">Serial # ${esc(b.serialNo||'')}${printedBy}</div>`;
+ $('printLeft').innerHTML=sideLines(true);
+ $('printMiddle').innerHTML=midHtml;
+ $('printRight').innerHTML=sideLines(false);
+}
+function showDetailPanel(id){
+ detailSeat=id;
+ const rec=getBookingForSeat(id);
+ const taka=v=>'\u09F3'+Number(v||0).toFixed(2);
+ let rows,head;
+ if(rec){
+  const p=(rec.passengers||[]).find(x=>x.seat===id)||{};
+  head=`Seat ${id} — Booked`;
+  rows=[['Name',p.name||'Not given'],['Mobile',p.mobile||''],['Seats',(rec.seats||[]).join(', ')],
+   ['Ticket amount',taka(rec.payable??rec.total)],['Route',rec.from+' \u2192 '+rec.to],
+   ['Journey',isoToDMY(rec.date)+', '+rec.time],['Boarding',rec.boarding],['Dropping',rec.dropping],
+   ['PNR',rec.pnr],['Serial No.',rec.serialNo],['Issued by',rec.issuedBy],['Issued at',rec.issuedAt]];
+ } else {
+  head=`Seat ${id} — Booked`;
+  rows=[['Name',''],['Mobile',''],['Seats',id],['Ticket amount',''],
+   ['Route',JOURNEY.from+' \u2192 '+JOURNEY.to],['Journey',isoToDMY(journeyISO())+', '+JOURNEY.time],
+   ['Boarding',JOURNEY.boarding],['Issued by','Other Counter']];
+ }
+ $('detailPanel').innerHTML=`<div class="detail-head"><span>${esc(head)}</span><span>Booked</span></div>`
+  +`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
+  +`<div class="detail-actions"><button type="button" class="btn-print" id="detailPrintBtn">Print Ticket</button>`
+  +`<button type="button" class="btn-cancel" id="detailCancelBtn">Cancel Ticket</button></div>`;
+ $('detailPanel').classList.add('open');
+ $('detailPrintBtn').onclick=()=>printDetailTicket(id);
+ $('detailCancelBtn').onclick=()=>openCancelModal(id);
+ $('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function hideDetailPanel(){detailSeat=null;$('detailPanel').classList.remove('open');$('detailPanel').innerHTML=''}
+function printDetailTicket(id){
+ if(!currentUser){alert('Age login koro.');return}
+ const rec=getBookingForSeat(id);
+ const b=rec||{passengers:[{seat:id,name:'',mobile:''}],seats:[id],coach:JOURNEY.coach,pnr:'',
+  date:journeyISO(),dateDMY:$('journeyDate').value,time:JOURNEY.time,from:JOURNEY.from,to:JOURNEY.to,
+  boarding:JOURNEY.boarding,dropping:'',fare:JOURNEY.fare,total:JOURNEY.fare,discount:0,payable:JOURNEY.fare,
+  issuedOn:dateDMY(),issuedAt:`${printDateLong(TODAY_ISO)}, ${timeAMPM()}`,issuedBy:'Other Counter',serialNo:''};
+ lastBooking=b;fillPrintCopiesFromBooking(b);
+ document.body.classList.add('can-print');window.print();
+}
+function openCancelModal(id){
+ const rec=getBookingForSeat(id);
+ const seats=rec?(rec.seats||[id]):[id];
+ $('cancelText').innerHTML=`<strong>Are you sure to cancel this ticket?</strong><br><br>`
+  +`Seat: <strong>${esc(seats.join(', '))}</strong>${seats.length>1?' — eksathe book kora sob seat cancel hbe.':''}<br><br>`
+  +`Eita tmr under er na. Jdi kono somossa hoy tahle tmi daii thakbe. Tmi ki eita te agree kro and mano?`;
+ $('agreeCheck').checked=false;$('agreeCancelBtn').disabled=true;
+ $('cancelModal').classList.add('open');
+ $('agreeCancelBtn').onclick=()=>cancelTicket(id);
+}
+async function cancelTicket(id){
+ const btn=$('agreeCancelBtn');btn.disabled=true;btn.textContent='Cancelling...';
+ try{
+  const rec=getBookingForSeat(id);
+  if(rec && rec.docId){
+   await db.collection('bookings').doc(rec.docId).delete();
+  } else {
+   await db.collection('releasedSeats').doc(journeyISO()+'_'+id)
+     .set({date:journeyISO(),seat:id,releasedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }
+  $('cancelModal').classList.remove('open');hideDetailPanel();
+  $('status').style.display='block';
+  $('status').textContent=rec?`Ticket cancel hoise. Seat ${(rec.seats||[]).join(', ')} ekhn white/available.`:`Seat ${id} cancel hoise, ekhn white/available.`;
+ }catch(e){
+  alert('Cancel hoilo na: '+e.message);
+ }finally{btn.textContent='I Agree';btn.disabled=!$('agreeCheck').checked}
+}
+$('agreeCheck').addEventListener('change',()=>{$('agreeCancelBtn').disabled=!$('agreeCheck').checked});
+$('closeCancelBtn').addEventListener('click',()=>$('cancelModal').classList.remove('open'));
+function onBookedSeatClick(id){showDetailPanel(id)}
+function drawSeats(){
+ loadBooked();$('seatGrid').innerHTML='';
+ rows.forEach(r=>[1,2,3,4].forEach(n=>{
+  const id=r+n,b=$('seatGrid').appendChild(document.createElement('button'));
+  const isPreBooked=!AVAILABLE_SEATS.has(id) && !releasedSeats.has(id) && !booked.has(id);
+  const isBooked=isPreBooked||booked.has(id);
+  b.type='button';b.className='seat'+(isBooked?' booked':'')+(selected.has(id)?' selected':'');
+  b.textContent=id;b.dataset.seat=id;b.setAttribute('aria-describedby','seatTip');
+  b.ariaLabel=isPreBooked?'Booked '+id:(isBooked?'Booked — click to reprint or release '+id:'Select '+id);
+  b.onclick=()=>{
+   if(isPreBooked){showDetailPanel(id);return;}
+   if(isBooked){onBookedSeatClick(id);return;}
+   if(selected.has(id))selected.delete(id);else selected.add(id);
+   drawSeats();drawPassengerForms();updatePrice();
+  };
+ }));
+ $('selectedCount').textContent=selected.size+' selected';
+ if(tipSeat)showSeatTip(tipSeat);
+}
+
+// ---- seat hover details ----
+let tipSeat=null;
+function seatTipContent(id){
+ const isPreBooked=!AVAILABLE_SEATS.has(id) && !releasedSeats.has(id) && !booked.has(id);
+ const taka=v=>'৳'+Number(v||0).toFixed(2);
+ const journey=[['Route',JOURNEY.from+' → '+JOURNEY.to],['Journey',isoToDMY(journeyISO())+', '+JOURNEY.time]];
+ let state='available',label='Available',lines=[],hint='Click to select this seat.';
+ if(isPreBooked){
+  state='booked';label='Booked';lines=journey;
+  hint='No passenger details are saved for this seat.';
+ } else if(booked.has(id)){
+  state='booked';label='Booked';
+  const rec=getBookingForSeat(id);
+  if(rec){
+   const p=(rec.passengers||[]).find(x=>x.seat===id)||{};
+   lines=[['Name',p.name||'Not given'],['Mobile',p.mobile],['Seats',(rec.seats||[]).join(', ')],
+    ['Route',rec.from+' → '+rec.to],['Journey',isoToDMY(rec.date)+', '+rec.time],
+    ['Boarding',rec.boarding],['Dropping',rec.dropping],['PNR',rec.pnr],['Serial No.',rec.serialNo],
+    ['Ticket total',taka(rec.payable??rec.total)],['Issued by',rec.issuedBy],['Issued at',rec.issuedAt]];
+   hint='Click to reprint or release this seat.';
+  } else {
+   lines=journey;hint='No passenger details are saved. Click to release this seat.';
+  }
+ } else {
+  if(selected.has(id)){
+   const p=getPassengers().find(x=>x.seat===id)||{};
+   state='selected';label='Selected';lines=[['Name',p.name],['Mobile',p.mobile]];hint='Click to unselect this seat.';
+  }
+  lines=[...lines,...journey,['Boarding',JOURNEY.boarding],['Fare',taka(JOURNEY.fare)]];
+ }
+ return `<div class="tip-head ${state}"><span>Seat ${id}</span><span>${label}</span></div><dl class="tip-body">`
+  +lines.filter(l=>l[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')
+  +`</dl><div class="tip-hint">${hint}</div>`;
+}
+function showSeatTip(id){
+ const seat=$('seatGrid').querySelector(`[data-seat="${id}"]`),tip=$('seatTip');
+ if(!seat)return hideSeatTip();
+ tipSeat=id;tip.innerHTML=seatTipContent(id);tip.classList.add('open');
+ // Sit beside the seat map so no seat is covered; on narrow screens go above or below the seat.
+ const s=seat.getBoundingClientRect(),g=$('seatGrid').getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=8;
+ const vw=document.documentElement.clientWidth;
+ let left=g.right+gap,top=s.top+s.height/2-h/2;
+ if(left+w+gap>vw){left=s.left+s.width/2-w/2;top=s.top-h-gap>=gap?s.top-h-gap:s.bottom+gap}
+ tip.style.left=Math.max(gap,Math.min(left,vw-w-gap))+'px';
+ tip.style.top=Math.max(gap,Math.min(top,innerHeight-h-gap))+'px';
+}
+function hideSeatTip(){tipSeat=null;$('seatTip').classList.remove('open')}
+// Mouse and keyboard only: on touch, a tap already selects the seat or opens the booking.
+$('seatGrid').addEventListener('pointerover',e=>{const b=e.target.closest('.seat');if(b&&e.pointerType!=='touch')showSeatTip(b.dataset.seat)});
+$('passengerForms').addEventListener('input',()=>{if(tipSeat)showSeatTip(tipSeat)});
+$('seatGrid').addEventListener('pointerleave',hideSeatTip);
+$('seatGrid').addEventListener('focusin',e=>{if(e.target.matches('.seat:focus-visible'))showSeatTip(e.target.dataset.seat)});
+$('seatGrid').addEventListener('focusout',e=>{if(!$('seatGrid').matches(':hover'))hideSeatTip()});
+window.addEventListener('scroll',hideSeatTip,{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSeatTip()});
+function isSinglePassengerMode(){return true}
+function drawPassengerForms(){
+ const prevName=$('sharedPassengerName'), prevMobile=$('sharedPassengerMobile');
+ if(prevName)savedPassengerName=prevName.value;
+ if(prevMobile)savedPassengerMobile=prevMobile.value;
+ const root=$('passengerForms');root.innerHTML='';
+ const seats=[...selected].sort();
+ if(!seats.length){root.innerHTML='<p class="note">Select one or more seats to enter passenger name and mobile number.</p>';return}
+ if(isSinglePassengerMode()){
+  const box=document.createElement('div');box.className='passenger';
+  box.innerHTML=`<h3>Customer — Seats: ${seats.join(', ')} (${seats.length} seat${seats.length>1?'s':''})</h3><div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name" placeholder="Name dile dao, na dileo hbe"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX (11 digit)"></label></div>`;
+  const nameInput=box.querySelector('#sharedPassengerName');
+  const mob=box.querySelector('#sharedPassengerMobile');
+  nameInput.value=savedPassengerName; mob.value=savedPassengerMobile;
+  nameInput.addEventListener('input',()=>{savedPassengerName=nameInput.value});
+  mob.addEventListener('input',()=>{mob.value=mob.value.replace(/\D/g,'').slice(0,11);savedPassengerMobile=mob.value});
+  root.appendChild(box);
+  return;
+ }
+ seats.forEach((seat,i)=>{
+  const box=document.createElement('div');box.className='passenger';
+  box.innerHTML=`<h3>Passenger ${i+1} — Seat ${seat}</h3><div class="grid2"><label>Passenger name<input data-seat="${seat}" data-field="name" placeholder="Passenger name"></label><label>Mobile number<input data-seat="${seat}" data-field="mobile" inputmode="tel" placeholder="01XXXXXXXXX"></label></div>`;
+  root.appendChild(box);
+ });
+}
+
+function updatePrice(){
+ const total=selected.size*JOURNEY.fare;
+ const discount=Math.max(0,Number($('discount').value)||0);
+ const payable=Math.max(0,total-discount);
+ $('totalPrice').textContent='৳'+total.toFixed(2);
+ $('payablePrice').textContent='৳'+payable.toFixed(2);
+}
+$('discount').addEventListener('input',updatePrice);
+function getPassengers(){
+ const seats=[...selected].sort();
+ if(isSinglePassengerMode()){
+  const name=($('sharedPassengerName')?.value||'').trim();
+  const mobile=($('sharedPassengerMobile')?.value||'').trim();
+  return seats.map(seat=>({seat,name,mobile}));
+ }
+ return [...$('passengerForms').querySelectorAll('.passenger')].map(box=>({seat:box.querySelector('[data-field=name]').dataset.seat,name:box.querySelector('[data-field=name]').value.trim(),mobile:box.querySelector('[data-field=mobile]').value.trim()}));
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeLine(k,v){return `<div class="print-line"><span class="print-label">${k}</span><span class="print-colon">:</span><span class="print-value">${esc(v??'')}</span></div>`}
+function makeHeader(route){return `<div class="print-route">${esc(route)}</div>`}
+
+// Single combined action: validates the current selection, saves the booking,
+// fills the three print copies, and opens the native print dialog — all in one
+// click, in direct response to the user's gesture (required so the browser
+// does not block window.print() as a pop-up).
+async function buildAndSaveBooking(){
+ const passengers=getPassengers();
+ if(passengers.some(p=>!/^\d{11}$/.test(p.mobile))){alert('Mobile number must be 11 digit. Name optional, kintu number ditei hbe.');return null}
+ if(!journeyISO()||journeyISO()<TODAY_ISO){alert('Journey date DD-MM-YYYY format e dao, past date hbe na.');return null}
+ refreshIssuedOn();
+ const now=new Date();
+ const total=selected.size*JOURNEY.fare;
+ const discount=Math.max(0,Number($('discount').value)||0);
+ const payable=Math.max(0,total-discount);
+ const b={passengers,seats:[...selected].sort(),coach:JOURNEY.coach,pnr:$('pnr').value.trim(),
+  date:journeyISO(),dateDMY:$('journeyDate').value,time:JOURNEY.time,
+  from:JOURNEY.from,to:JOURNEY.to,boarding:JOURNEY.boarding,dropping:$('dropping').value.trim(),
+  fare:JOURNEY.fare,total,discount,payable,
+  issuedOn:dateDMY(),issuedAt:`${printDateLong(TODAY_ISO)}, ${timeAMPM(now)}`,
+  issuedBy:JOURNEY.issuedBy,serialNo:$('serialNo').value.trim()};
+ try{
+  const ref=await db.collection('bookings').add({...b,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser?(currentUser.email||'').replace('@ticket.local',''):''});
+  b.docId=ref.id;
+ }catch(e){alert('Firebase e save hoilo na, print bondho rakhlam: '+e.message);return null}
+ fillPrintCopiesFromBooking(b);
+ cloudBookings.push(b);
+ booked=new Set([...booked,...b.seats]);
+ lastBooking=b;
+ savedPassengerName='';savedPassengerMobile='';
+ $('pnr').value='';$('serialNo').value='';$('discount').value='0';
+ selected.clear();drawSeats();drawPassengerForms();updatePrice();
+ return b;
+}
+function hasValidPrintContent(){
+ return Boolean(lastBooking) && ['printLeft','printMiddle','printRight'].every(id=>$(id)&&$(id).innerHTML.trim().length>0);
+}
+async function printTicketAction(){
+ if(!currentUser){alert('Age login koro.');return}
+ if(selected.size){
+  const b=await buildAndSaveBooking();
+  if(!b){document.body.classList.remove('can-print');return}
+  document.body.classList.add('can-print');
+  $('status').style.display='block';$('status').textContent='Booking Firebase e save hoise. Opening print dialog…';
+  window.print();
+ } else if(hasValidPrintContent()){
+  document.body.classList.add('can-print');
+  $('status').style.display='block';$('status').textContent='Reprinting the last ticket. Opening print dialog…';
+  window.print();
+ } else {
+  document.body.classList.remove('can-print');
+  alert('Select at least one seat and fill in passenger details before printing.');
+ }
+}
+window.addEventListener('beforeprint',()=>{
+ if(!hasValidPrintContent()){
+  document.body.classList.remove('can-print');
+ }
+});
+$('printBtn').addEventListener('click',printTicketAction);
+$('resetBtn').addEventListener('click',()=>{
+ selected.clear();lastBooking=null;savedPassengerName='';savedPassengerMobile='';document.body.classList.remove('can-print');$('status').style.display='none';
+ $('passengerForms').innerHTML='<p class="note">Select one or more seats to enter passenger name and mobile number.</p>';
+ ['pnr','dropping','serialNo'].forEach(id=>$(id).value='');
+ $('discount').value='0';
+ $('journeyDate').value=isoToDMY(TODAY_ISO);refreshDateReadout();refreshIssuedOn();
+ drawSeats();updatePrice();
+});
+$('clearTestDataBtn').addEventListener('click',async()=>{
+ if(!confirm('Firebase er sob booking + released seat delete hbe (all dates). Use this only while testing. Continue?'))return;
+ try{
+  for(const col of ['bookings','releasedSeats']){
+   const snap=await db.collection(col).get();
+   const batch=db.batch();snap.forEach(d=>batch.delete(d.ref));await batch.commit();
+  }
+ }catch(e){alert('Delete hoilo na: '+e.message);return}
+ selected.clear();lastBooking=null;hideDetailPanel();document.body.classList.remove('can-print');$('status').style.display='none';
+ drawSeats();updatePrice();
+});
+
+// ---- adjustable print layout ----
+const DEFAULT_PRINT_SETTINGS={w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600};
+function loadPrintSettings(){try{const raw=JSON.parse(localStorage.getItem('ticket-print-settings')||'{}');if(raw && raw.v===9)return {...DEFAULT_PRINT_SETTINGS,...raw};return {...DEFAULT_PRINT_SETTINGS,v:9}}catch(e){return {...DEFAULT_PRINT_SETTINGS,v:2}}}
+function savePrintSettings(s){localStorage.setItem('ticket-print-settings',JSON.stringify({...s,v:9}))}
+function fillSettingsForm(s){$('pw').value=s.w;$('ph').value=s.h;$('pox').value=s.ox;$('poy').value=s.oy;$('pfs').value=s.fs;$('pfm').value=s.fm;$('pls').value=s.ls;$('pfw').value=s.fw||DEFAULT_PRINT_SETTINGS.fw}
+function readSettingsForm(){return {w:+$('pw').value||DEFAULT_PRINT_SETTINGS.w,h:+$('ph').value||DEFAULT_PRINT_SETTINGS.h,ox:+$('pox').value||0,oy:+$('poy').value||0,fs:+$('pfs').value||DEFAULT_PRINT_SETTINGS.fs,fm:+$('pfm').value||DEFAULT_PRINT_SETTINGS.fm,ls:+$('pls').value||DEFAULT_PRINT_SETTINGS.ls,fw:+$('pfw').value||DEFAULT_PRINT_SETTINGS.fw}}
+const PAPER_PRESETS={
+ 'letter-port':{w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600},
+ '3-copy':{w:320,h:150,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600},
+ 'letter-land':{w:279.4,h:215.9,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600},
+ 'a4-land':{w:297,h:210,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600}
+};
+function generatePrintCSS(s){
+ const fw=s.fw||800;
+ return `
+@page{size:${s.w}mm ${s.h}mm;margin:0}
+@media print{
+ html,body{width:100%;margin:0!important;padding:0!important;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.can-print #printTicket{position:relative;width:100%;box-sizing:border-box;padding:${s.oy}mm 7mm 0 ${4+s.ox}mm;display:grid!important;grid-template-columns:38mm 1fr 38mm;column-gap:5mm;align-items:start;background:transparent;color:#000;page-break-inside:avoid;break-inside:avoid}
+ .print-copy{position:static;height:auto;overflow:visible;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:${s.fs}pt;line-height:1.22;font-weight:${fw};color:#000}
+ .print-mid{font-size:${s.fm}pt}
+ .print-line{display:grid;grid-template-columns:17mm 2.5mm 1fr;gap:.8mm;margin:0 0 ${s.ls}mm}
+ .print-label{font-weight:${fw};white-space:normal;text-align:right}
+ .print-colon{font-weight:${fw}}
+ .print-value{font-weight:${fw};overflow-wrap:break-word;word-break:normal}
+ .mid-cols{display:grid;grid-template-columns:1.05fr .95fr;column-gap:7mm;align-items:start}
+ .mid-cols>div:first-child{margin-left:-3mm}
+ .print-mid .print-line{grid-template-columns:20mm 3mm 1fr;gap:1mm;margin-bottom:${(s.ls*1.1).toFixed(2)}mm}
+ .print-mid .mid-right .print-line{grid-template-columns:23mm 3mm 1fr}
+ .print-mid .print-label{font-size:${s.fm}pt;font-weight:${fw}}
+ .mid-foot{margin-top:2mm;text-align:center;font-weight:${fw};font-size:${(s.fm*0.92).toFixed(2)}pt;white-space:nowrap}
+ .mid-serial{margin-top:.6mm;text-align:center;font-weight:${fw};font-size:${(s.fm*0.86).toFixed(2)}pt}
+}
+`;
+}
+function applyPrintSettings(s){$('dynamicPrintCSS').textContent=generatePrintCSS(s);}
+$('paperPreset').addEventListener('change',e=>{
+ const p=PAPER_PRESETS[e.target.value];
+ if(!p)return;
+ printSettings={...p};
+ fillSettingsForm(printSettings);
+ savePrintSettings(printSettings);
+ applyPrintSettings(printSettings);
+ $('status').style.display='block';
+ $('status').textContent='Applied preset: '+e.target.options[e.target.selectedIndex].text;
+});
+let printSettings=loadPrintSettings();
+fillSettingsForm(printSettings);
+applyPrintSettings(printSettings);
+$('applySettingsBtn').addEventListener('click',()=>{printSettings=readSettingsForm();savePrintSettings(printSettings);applyPrintSettings(printSettings);$('status').style.display='block';$('status').textContent='Print alignment settings applied and saved.';});
+$('resetSettingsBtn').addEventListener('click',()=>{printSettings={...DEFAULT_PRINT_SETTINGS};fillSettingsForm(printSettings);savePrintSettings(printSettings);applyPrintSettings(printSettings);});
+
+refreshDateReadout();refreshIssuedOn();drawSeats();updatePrice();
+
+// ---- Firebase: login + Firestore save/load + auto cleanup ----
+const firebaseConfig = {
+  apiKey: "AIzaSyCzik-MqLXbpWZjB2zPprfH6DSO9ZCmdV0",
+  authDomain: "ticket-by-amisayem-79164.firebaseapp.com",
+  projectId: "ticket-by-amisayem-79164",
+  storageBucket: "ticket-by-amisayem-79164.firebasestorage.app",
+  messagingSenderId: "790340775216",
+  appId: "1:790340775216:web:75a54960cc9f63e75b6cf5"
+};
+function yesterdayISO(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function cleanupOldDetails(){
+ // Ajke + gotokal thakbe, er ager sob delete. Weekly check o ekhanei hoy.
+ const cutoff=yesterdayISO();
+ for(const col of ['bookings','releasedSeats']){
+  const snap=await db.collection(col).where('date','<',cutoff).get();
+  if(!snap.empty){const batch=db.batch();snap.forEach(d=>batch.delete(d.ref));await batch.commit()}
+ }
+ try{await db.collection('meta').doc('cleanup').set({lastCleanup:new Date().toISOString()},{merge:true})}catch(e){}
+}
+function startCloudSync(){
+ const cutoff=yesterdayISO();
+ db.collection('bookings').where('date','>=',cutoff).onSnapshot(snap=>{
+  cloudBookings=snap.docs.map(d=>({docId:d.id,...d.data()}));
+  drawSeats();if(detailSeat)showDetailPanel(detailSeat);
+ },e=>{$('status').style.display='block';$('status').textContent='Firebase load problem: '+e.message});
+ db.collection('releasedSeats').where('date','>=',cutoff).onSnapshot(snap=>{
+  releasedSeats=new Set(snap.docs.map(d=>d.data()).filter(r=>r.date===journeyISO()).map(r=>r.seat));
+  drawSeats();
+ },()=>{});
+}
+if(window.firebase){
+ firebase.initializeApp(firebaseConfig);
+ db=firebase.firestore();
+ firebase.auth().onAuthStateChanged(async user=>{
+  currentUser=user;
+  if(user){
+   document.body.classList.add('logged-in');
+   $('loginOverlay').style.display='none';
+   try{await cleanupOldDetails()}catch(e){}
+   startCloudSync();
+  } else {
+   document.body.classList.remove('logged-in');
+   cloudBookings=[];releasedSeats=new Set();hideDetailPanel();
+   $('loginOverlay').style.display='flex';
+  }
+ });
+ $('loginBtn').addEventListener('click',async()=>{
+  const btn=$('loginBtn');btn.disabled=true;btn.textContent='Login hocche...';
+  $('loginError').style.display='none';
+  try{
+   const number=$('loginEmail').value.replace(/\D/g,'');
+   if(!/^\d{11}$/.test(number))throw new Error('number');
+   await firebase.auth().signInWithEmailAndPassword(number+'@ticket.local',$('loginPassword').value);
+  }catch(e){
+   $('loginError').textContent='Login hoilo na. Number (11 digit) ar password thik ache kina dekho.';
+   $('loginError').style.display='block';
+  }finally{btn.disabled=false;btn.textContent='Login'}
+ });
+ $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+ $('logoutBtn').addEventListener('click',()=>firebase.auth().signOut());
+} else {
+ $('loginError').textContent='Firebase load hoilo na. Internet connection check koro.';
+ $('loginError').style.display='block';
+}
+</script>
+</body>
+</html>
