@@ -95,7 +95,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .login-card .panel-body{padding:18px}
 .login-error{display:none;background:#fdecec;border:1px solid #f3b8b8;color:#8f0000;border-radius:7px;padding:9px 11px;font-size:13px;margin-bottom:12px}
 #logoutBtn{border:2px solid var(--red);background:#fff;color:var(--red-dark);border-radius:8px;padding:9px 12px;font-weight:700;cursor:pointer}
-.detail-panel{display:none;margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.detail-panel{display:none;margin-top:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .detail-panel.open{display:block}
 .detail-head{padding:10px 13px;font-weight:800;background:var(--red-dark);color:#fff;display:flex;justify-content:space-between}
 .detail-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:12px 13px;font-size:13.5px}
@@ -115,6 +115,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 #agreeCancelBtn{background:#ff0000;color:#fff}
 #agreeCancelBtn:disabled{background:#d8d8d8;color:#888;cursor:not-allowed}
 #closeCancelBtn{background:#eee;color:#262626}
+.panel-body.detail-mode>*:not(.detail-panel){display:none!important}
+.detail-close{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;font-weight:800}
 @media print{#loginOverlay,#cancelModal,.detail-panel{display:none!important}}
 </style></head>
 <body>
@@ -172,7 +174,6 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   </div>
   <div class="seat-summary"><strong>Choose seat(s)</strong><span id="selectedCount">0 selected</span></div>
   <div class="seats" id="seatGrid"></div>
-  <div class="detail-panel" id="detailPanel"></div>
   <div class="legend">
    <span><i class="dot"></i>Available</span><span><i class="dot sel"></i>Selected</span>
    <span><i class="dot book"></i>Booked</span><span><i class="dot res"></i>Reserved</span>
@@ -182,7 +183,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 </section>
 <section class="panel">
  <div class="panel-head">Passenger Details</div>
- <div class="panel-body">
+ <div class="panel-body" id="passengerPanelBody">
+  <div class="detail-panel" id="detailPanel"></div>
   <div id="passengerForms"><p class="note">Select one or more seats to enter passenger name and mobile number.</p></div>
   <div class="grid2">
    <label>Coach number<input id="coach" value="553" readonly></label>
@@ -397,23 +399,25 @@ function showDetailPanel(id){
   rows=[['Name',p.name||'Not given'],['Mobile',p.mobile||''],['Seats',(rec.seats||[]).join(', ')],
    ['Ticket amount',taka(rec.payable??rec.total)],['Route',rec.from+' \u2192 '+rec.to],
    ['Journey',isoToDMY(rec.date)+', '+rec.time],['Boarding',rec.boarding],['Dropping',rec.dropping],
-   ['PNR',rec.pnr],['Serial No.',rec.serialNo],['Issued by',rec.issuedBy],['Issued at',rec.issuedAt]];
+   ['PNR',rec.pnr],['Serial No.',rec.serialNo],['Issued by',rec.issuedBy],['Issued date & time',rec.issuedAt]];
  } else {
   head=`Seat ${id} — Booked`;
   rows=[['Name',''],['Mobile',''],['Seats',id],['Ticket amount',''],
    ['Route',JOURNEY.from+' \u2192 '+JOURNEY.to],['Journey',isoToDMY(journeyISO())+', '+JOURNEY.time],
    ['Boarding',JOURNEY.boarding],['Issued by','Other Counter']];
  }
- $('detailPanel').innerHTML=`<div class="detail-head"><span>${esc(head)}</span><span>Booked</span></div>`
+ $('detailPanel').innerHTML=`<div class="detail-head"><span>${esc(head)}</span><button type="button" class="detail-close" id="detailCloseBtn" title="Back">✕</button></div>`
   +`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
   +`<div class="detail-actions"><button type="button" class="btn-print" id="detailPrintBtn">Print Ticket</button>`
   +`<button type="button" class="btn-cancel" id="detailCancelBtn">Cancel Ticket</button></div>`;
  $('detailPanel').classList.add('open');
+ $('passengerPanelBody').classList.add('detail-mode');
+ $('detailCloseBtn').onclick=hideDetailPanel;
  $('detailPrintBtn').onclick=()=>printDetailTicket(id);
  $('detailCancelBtn').onclick=()=>openCancelModal(id);
  $('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function hideDetailPanel(){detailSeat=null;$('detailPanel').classList.remove('open');$('detailPanel').innerHTML=''}
+function hideDetailPanel(){detailSeat=null;$('detailPanel').classList.remove('open');$('detailPanel').innerHTML='';$('passengerPanelBody').classList.remove('detail-mode')}
 function printDetailTicket(id){
  if(!currentUser){alert('Age login koro.');return}
  const rec=getBookingForSeat(id);
@@ -427,10 +431,25 @@ function printDetailTicket(id){
 function openCancelModal(id){
  const rec=getBookingForSeat(id);
  const seats=rec?(rec.seats||[id]):[id];
- $('cancelText').innerHTML=`<strong>Are you sure to cancel this ticket?</strong><br><br>`
-  +`Seat: <strong>${esc(seats.join(', '))}</strong>${seats.length>1?' — eksathe book kora sob seat cancel hbe.':''}<br><br>`
-  +`Eita tmr under er na. Jdi kono somossa hoy tahle tmi daii thakbe. Tmi ki eita te agree kro and mano?`;
- $('agreeCheck').checked=false;$('agreeCancelBtn').disabled=true;
+ const agreeRow=document.querySelector('.agree-row');
+ if(rec){
+  // Nijer book kora ticket: shudhu sure popup, agree tick lagbe na
+  $('cancelText').innerHTML=`<strong>Are you sure?</strong><br><br>`
+   +`Seat: <strong>${esc(seats.join(', '))}</strong>${seats.length>1?' — eksathe book kora sob seat cancel hbe.':''}`;
+  agreeRow.style.display='none';
+  $('closeCancelBtn').textContent='Cancel';
+  $('agreeCancelBtn').textContent='OK';
+  $('agreeCancelBtn').disabled=false;
+ } else {
+  // Other counter er ticket: warning + tick + I Agree
+  $('cancelText').innerHTML=`<strong>Are you sure to cancel this ticket?</strong><br><br>`
+   +`Seat: <strong>${esc(seats.join(', '))}</strong><br><br>`
+   +`Eita tmr under er na. Jdi kono somossa hoy tahle tmi daii thakbe. Tmi ki eita te agree kro and mano?`;
+  agreeRow.style.display='flex';
+  $('closeCancelBtn').textContent='Na, thak';
+  $('agreeCancelBtn').textContent='I Agree';
+  $('agreeCheck').checked=false;$('agreeCancelBtn').disabled=true;
+ }
  $('cancelModal').classList.add('open');
  $('agreeCancelBtn').onclick=()=>cancelTicket(id);
 }
@@ -449,7 +468,7 @@ async function cancelTicket(id){
   $('status').textContent=rec?`Ticket cancel hoise. Seat ${(rec.seats||[]).join(', ')} ekhn white/available.`:`Seat ${id} cancel hoise, ekhn white/available.`;
  }catch(e){
   alert('Cancel hoilo na: '+e.message);
- }finally{btn.textContent='I Agree';btn.disabled=!$('agreeCheck').checked}
+ }finally{btn.textContent=getBookingForSeat(id)?'OK':'I Agree';btn.disabled=false}
 }
 $('agreeCheck').addEventListener('change',()=>{$('agreeCancelBtn').disabled=!$('agreeCheck').checked});
 $('closeCancelBtn').addEventListener('click',()=>$('cancelModal').classList.remove('open'));
@@ -466,6 +485,7 @@ function drawSeats(){
   b.onclick=()=>{
    if(isPreBooked){showDetailPanel(id);return;}
    if(isBooked){onBookedSeatClick(id);return;}
+   hideDetailPanel();
    if(selected.has(id))selected.delete(id);else selected.add(id);
    drawSeats();drawPassengerForms();updatePrice();
   };
@@ -492,7 +512,7 @@ function seatTipContent(id){
    lines=[['Name',p.name||'Not given'],['Mobile',p.mobile],['Seats',(rec.seats||[]).join(', ')],
     ['Route',rec.from+' → '+rec.to],['Journey',isoToDMY(rec.date)+', '+rec.time],
     ['Boarding',rec.boarding],['Dropping',rec.dropping],['PNR',rec.pnr],['Serial No.',rec.serialNo],
-    ['Ticket total',taka(rec.payable??rec.total)],['Issued by',rec.issuedBy],['Issued at',rec.issuedAt]];
+    ['Ticket total',taka(rec.payable??rec.total)],['Issued by',rec.issuedBy],['Issued date & time',rec.issuedAt]];
    hint='Click to reprint or release this seat.';
   } else {
    lines=journey;hint='No passenger details are saved. Click to release this seat.';
