@@ -116,8 +116,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .detail-actions{display:flex;gap:10px;padding:0 13px 13px}
 .detail-actions button{flex:1;border:0;border-radius:8px;padding:12px;font:700 14px Arial;color:#fff;cursor:pointer}
 .btn-print{background:#16a34a}.btn-cancel{background:#ff0000}
-#cancelModal,#viewModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
-#cancelModal.open,#viewModal.open{display:flex}
+#cancelModal,#viewModal,#sureModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#cancelModal.open,#viewModal.open,#sureModal.open{display:flex}
 .modal-card{background:#fff;border-radius:12px;width:420px;max-width:100%;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
 .modal-card .panel-head{background:#ff0000}
 .modal-card .panel-body{padding:18px;font-size:14.5px;line-height:1.55}
@@ -151,6 +151,16 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="panel-body">
    <button class="action primary" id="viewTicketBtn" type="button" style="width:100%">View Ticket Details</button>
    <button class="action" id="viewCancelBtn" type="button" style="width:100%;margin-top:10px">Cancel</button>
+  </div>
+ </div>
+</div>
+<div id="sureModal">
+ <div class="login-card">
+  <div class="panel-head">Cancel Ticket</div>
+  <div class="panel-body">
+   <p style="margin:0 0 14px;font-weight:600">Are you sure cancel the ticket?</p>
+   <button class="action primary" id="sureYesBtn" type="button" style="width:100%">Yes</button>
+   <button class="action" id="sureNoBtn" type="button" style="width:100%;margin-top:10px">No</button>
   </div>
  </div>
 </div>
@@ -468,7 +478,13 @@ function openCancelModal(id){
   $('agreeCheck').checked=false;$('agreeCancelBtn').disabled=true;
  }
  $('cancelModal').classList.add('open');
- $('agreeCancelBtn').onclick=()=>cancelTicket(id);
+ $('agreeCancelBtn').onclick=()=>{
+  if(getBookingForSeat(id)){cancelTicket(id);return}
+  $('cancelModal').classList.remove('open');
+  $('sureModal').classList.add('open');
+  $('sureYesBtn').onclick=()=>{$('sureModal').classList.remove('open');cancelTicket(id)};
+  $('sureNoBtn').onclick=()=>$('sureModal').classList.remove('open');
+ };
 }
 async function cancelTicket(id){
  const btn=$('agreeCancelBtn');btn.disabled=true;btn.textContent='Cancelling...';
