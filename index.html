@@ -566,6 +566,14 @@ function drawPassengerForms(){
   const mob=box.querySelector('#sharedPassengerMobile');
   nameInput.value=savedPassengerName; mob.value=savedPassengerMobile;
   nameInput.addEventListener('input',()=>{savedPassengerName=nameInput.value});
+  nameInput.addEventListener('dblclick',async()=>{
+   const number=mob.value.replace(/\D/g,'');
+   if(!db||!/^\d{11}$/.test(number))return;
+   try{
+    const doc=await db.collection('customers').doc(number).get();
+    if(doc.exists&&doc.data().name){nameInput.value=doc.data().name;savedPassengerName=nameInput.value}
+   }catch(e){}
+  });
   mob.addEventListener('input',()=>{mob.value=mob.value.replace(/\D/g,'').slice(0,11);savedPassengerMobile=mob.value});
   root.appendChild(box);
   return;
@@ -620,6 +628,9 @@ async function buildAndSaveBooking(){
  try{
   const ref=await db.collection('bookings').add({...b,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser?(currentUser.email||'').replace('@ticket.local',''):''});
   b.docId=ref.id;
+  const cust=passengers.find(x=>x.name&&/^\d{11}$/.test(x.mobile));
+  if(cust)await db.collection('customers').doc(cust.mobile)
+    .set({name:cust.name,mobile:cust.mobile,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
  }catch(e){alert('Could not save to Firebase, print stopped: '+e.message);return null}
  fillPrintCopiesFromBooking(b);
  cloudBookings.push(b);
