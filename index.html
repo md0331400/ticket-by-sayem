@@ -164,6 +164,12 @@ button.action:active:not(:disabled){transform:scale(.97)}
 #poweredBy:hover{transform:translateY(-2px)}
 input,select{transition:border-color .15s ease,box-shadow .15s ease}
 input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(230,0,0,.14)}
+#refreshSeatsBtn{border:2px solid var(--red);background:#fff;color:var(--red-dark);border-radius:8px;width:34px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s ease,background-color .15s ease}
+#refreshSeatsBtn:hover{background:#fdf0f0;transform:translateY(-1px)}
+#refreshSeatsBtn:active{transform:scale(.94)}
+#refreshSeatsBtn:disabled{opacity:.55;cursor:wait}
+@keyframes spin{to{transform:rotate(360deg)}}
+#refreshSeatsBtn.spinning svg{animation:spin .7s linear infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,#sureModal,#successModal,.detail-panel{display:none!important}}
 </style></head>
@@ -250,7 +256,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
        </label>
    <label>Dropping point<input id="dropping"></label>
   </div>
-  <div class="seat-summary"><strong>Choose seat(s)</strong><span id="selectedCount">0 selected</span></div>
+  <div class="seat-summary"><strong>Choose seat(s)</strong><span style="display:flex;align-items:center;gap:9px"><span id="selectedCount">0 selected</span><button id="refreshSeatsBtn" type="button" aria-label="Refresh seats" title="Refresh seats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></span></div>
   <div class="seats" id="seatGrid"></div>
   <div class="legend">
    <span><i class="dot"></i>Available</span><span><i class="dot sel"></i>Selected</span>
@@ -659,6 +665,28 @@ $('seatGrid').addEventListener('focusin',e=>{if(e.target.matches('.seat:focus-vi
 $('seatGrid').addEventListener('focusout',e=>{if(!$('seatGrid').matches(':hover'))hideSeatTip()});
 window.addEventListener('scroll',hideSeatTip,{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSeatTip()});
+// Manual seat refresh: re-read the seat plan from Firebase without
+// reloading the whole website.
+let refreshingSeats=false;
+async function refreshSeats(){
+ if(!db||!currentUser||refreshingSeats)return;
+ refreshingSeats=true;
+ const btn=$('refreshSeatsBtn');btn.disabled=true;btn.classList.add('spinning');
+ try{
+  const cutoff=yesterdayISO();
+  const [bookSnap,relSnap]=await Promise.all([
+   db.collection('bookings').where('date','>=',cutoff).get(),
+   db.collection('releasedSeats').where('date','>=',cutoff).get()
+  ]);
+  cloudBookings=bookSnap.docs.map(d=>({docId:d.id,...d.data()}));
+  allReleased=relSnap.docs.map(d=>d.data());
+  refreshReleased();drawSeats();
+  if(detailSeat)showDetailPanel(detailSeat);
+ }catch(e){
+  $('status').style.display='block';$('status').textContent='Seat refresh failed: '+e.message;
+ }finally{refreshingSeats=false;btn.disabled=false;btn.classList.remove('spinning')}
+}
+$('refreshSeatsBtn').addEventListener('click',refreshSeats);
 function isSinglePassengerMode(){return true}
 function drawPassengerForms(){
  const prevName=$('sharedPassengerName'), prevMobile=$('sharedPassengerMobile');
@@ -858,17 +886,25 @@ async function cleanupOldDetails(){
   if(!snap.empty){const batch=db.batch();snap.forEach(d=>batch.delete(d.ref));await batch.commit()}
  }
 }
+// Keep the bouncing-dot loading screen until the real seat plan has loaded
+// from Firebase, so the default seat layout never flashes first.
+let cloudReady={bookings:false,released:false};
+function maybeHideLoading(){
+ if(currentUser&&cloudReady.bookings&&cloudReady.released)$('loadingOverlay').style.display='none';
+}
 function startCloudSync(){
  const cutoff=yesterdayISO();
  db.collection('bookings').where('date','>=',cutoff).onSnapshot(snap=>{
   cloudBookings=snap.docs.map(d=>({docId:d.id,...d.data()}));
   drawSeats();if(detailSeat)showDetailPanel(detailSeat);
- },e=>{$('status').style.display='block';$('status').textContent='Firebase load error: '+e.message});
+  cloudReady.bookings=true;maybeHideLoading();
+ },e=>{cloudReady.bookings=true;maybeHideLoading();$('status').style.display='block';$('status').textContent='Firebase load error: '+e.message});
  db.collection('releasedSeats').where('date','>=',cutoff).onSnapshot(snap=>{
   allReleased=snap.docs.map(d=>d.data());
   refreshReleased();
   drawSeats();
- },()=>{});
+  cloudReady.released=true;maybeHideLoading();
+ },()=>{cloudReady.released=true;maybeHideLoading()});
 }
 if(!window.firebase){$('loadingOverlay').style.display='none';$('loginOverlay').style.display='flex'}
 if(window.firebase){
@@ -876,13 +912,17 @@ if(window.firebase){
  db=firebase.firestore();
  firebase.auth().onAuthStateChanged(async user=>{
   currentUser=user;
-  $('loadingOverlay').style.display='none';
   if(user){
    document.body.classList.add('logged-in');
    $('loginOverlay').style.display='none';
+   // Dots stay until bookings + released seats first load (see maybeHideLoading).
+   cloudReady={bookings:false,released:false};
+   $('loadingOverlay').style.display='flex';
+   setTimeout(()=>{$('loadingOverlay').style.display='none'},12000);
    try{await cleanupOldDetails()}catch(e){}
    startCloudSync();
   } else {
+   $('loadingOverlay').style.display='none';
    document.body.classList.remove('logged-in');
    cloudBookings=[];allReleased=[];releasedSeats=new Set();hideDetailPanel();
    $('loginOverlay').style.display='flex';
@@ -921,4 +961,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v37 -->
+<!-- ticket v38 -->
