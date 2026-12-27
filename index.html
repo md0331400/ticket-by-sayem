@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f4f4;color:var(--ink);font:14px Arial,sans-serif}
 .app{max-width:1180px;margin:22px auto;padding:0 15px;display:none}
 body.logged-in .app{display:block}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;position:relative;z-index:120}
 h1{font-size:22px;margin:0;color:var(--red-dark)}.date-badge{background:#fff;border:2px solid var(--red);color:var(--red-dark);padding:9px 12px;border-radius:8px;font-weight:700}
 .main{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:16px;align-items:start}
 .panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
@@ -50,7 +50,7 @@ input,select{width:100%;margin-top:5px;padding:10px;border:1px solid #c9c9c9;bor
 .seat.booked{background:#ff0000;color:#fff;border-color:#cc0000;cursor:not-allowed}
 .seat.reserved{background:#e6c6a2;color:#65411e;cursor:not-allowed}
 .seat:disabled{opacity:1}
-.seat:hover,.seat:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.seat:focus-visible{outline:2px solid var(--red-dark);outline-offset:1px}
 .seat-tip{position:fixed;z-index:80;width:270px;max-width:calc(100vw - 16px);background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.22);overflow:hidden;pointer-events:none;display:none}
 .seat-tip.open{display:block}
 .tip-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 11px;font-weight:700;background:#f3f4f6;color:var(--ink)}
@@ -107,7 +107,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .dots.light i{background:#fff;width:8px;height:8px}
 #poweredBy{position:fixed;right:14px;bottom:14px;z-index:80;background:#12262b;color:#fff;text-decoration:none;font:600 13.5px Arial;padding:11px 17px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;align-items:center;gap:8px}
 #poweredBy svg{color:#ff5a5a}
-.menu-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:90;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);min-width:230px;padding:7px;display:none}
+.menu-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:130;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);min-width:230px;padding:7px;display:none}
 .menu-dropdown.open{display:block}
 .menu-dropdown button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:12px 12px;font:600 14.5px Arial;color:var(--ink);border-radius:9px;cursor:pointer;text-align:left}
 .menu-dropdown button svg{color:#d92323;flex:none}
@@ -143,8 +143,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 @keyframes checkPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 @keyframes tipOut{from{opacity:0;transform:var(--tip-from,translate(-12px,0) scale(.92))}to{opacity:1;transform:none}}
 @keyframes detailIn{from{opacity:0;transform:translateX(-18px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes seatRing{0%{box-shadow:0 0 0 0 rgba(38,38,38,.55)}100%{box-shadow:0 0 0 9px rgba(38,38,38,0)}}
-.seat.detail-open{outline:3px solid var(--ink);outline-offset:2px;animation:seatRing .7s ease 2}
+@keyframes seatRing{0%{box-shadow:0 0 0 0 rgba(179,0,0,.55)}100%{box-shadow:0 0 0 9px rgba(179,0,0,0)}}
+.seat.detail-open{outline:3px solid var(--red-dark);outline-offset:2px;animation:seatRing .7s ease 2}
 .detail-seat-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fdf0f0;border-bottom:1px solid var(--line);font-weight:700;color:var(--red-dark)}
 .detail-seat-badge{background:#ff0000;color:#fff;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:800;animation:checkPop .35s ease}
 body.logged-in header{animation:fadeUp .4s ease both}
@@ -921,4 +921,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v36 -->
+<!-- ticket v37 -->
