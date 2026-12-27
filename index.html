@@ -118,8 +118,9 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .detail-actions{display:flex;gap:10px;padding:0 13px 13px}
 .detail-actions button{flex:1;border:0;border-radius:8px;padding:12px;font:700 14px Arial;color:#fff;cursor:pointer}
 .btn-print{background:#16a34a}.btn-cancel{background:#ff0000}
-#cancelModal,#viewModal,#sureModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
-#cancelModal.open,#viewModal.open,#sureModal.open{display:flex}
+#cancelModal,#viewModal,#sureModal,#successModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#cancelModal.open,#viewModal.open,#sureModal.open,#successModal.open{display:flex}
+.success-check{width:54px;height:54px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;margin:2px auto 12px}
 .modal-card{background:#fff;border-radius:12px;width:420px;max-width:100%;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
 .modal-card .panel-head{background:#ff0000}
 .modal-card .panel-body{padding:18px;font-size:14.5px;line-height:1.55}
@@ -132,7 +133,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 #closeCancelBtn{background:#eee;color:#262626}
 .panel-body.detail-mode>*:not(.detail-panel){display:none!important}
 .detail-close{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;font-weight:800}
-@media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,.detail-panel{display:none!important}}
+@media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,#sureModal,#successModal,.detail-panel{display:none!important}}
 </style></head>
 <body>
 <a id="poweredBy" href="https://sayemwebstore.vercel.app" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>Powered by Ami Sayem</a>
@@ -164,6 +165,17 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
    <p style="margin:0 0 14px;font-weight:600">Are you sure cancel the ticket?</p>
    <button class="action primary" id="sureYesBtn" type="button" style="width:100%">Yes</button>
    <button class="action" id="sureNoBtn" type="button" style="width:100%;margin-top:10px">No</button>
+  </div>
+ </div>
+</div>
+<div id="successModal">
+ <div class="login-card">
+  <div class="panel-head" style="background:#16a34a;border-bottom-color:#15803d">Ticket Confirmed</div>
+  <div class="panel-body" style="text-align:center">
+   <div class="success-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+   <p id="successText" style="margin:0 0 16px;font-weight:700;font-size:15px;line-height:1.5">Ticket confirmed successfully.</p>
+   <button class="action primary" id="successPrintBtn" type="button" style="width:100%;background:#16a34a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print Ticket</button>
+   <button class="action" id="successCloseBtn" type="button" style="width:100%;margin-top:10px">Close</button>
   </div>
  </div>
 </div>
@@ -232,8 +244,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="price"><span>Total fare</span><strong id="totalPrice">৳0.00</strong></div>
   <div class="price" style="margin-top:-6px"><span>Payable (after discount)</span><strong id="payablePrice">৳0.00</strong></div>
   <div class="actions">
-   <button class="action primary" id="printBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print Ticket</button>
-   <button class="action secondary" id="resetBtn" type="button">Reset Form</button>
+   <button class="action primary" id="confirmBtn" type="button" style="flex:1;background:#16a34a"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>Confirm Ticket</button>
   </div>
   <div class="status" id="status"></div>
  </div>
@@ -647,10 +658,9 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function makeLine(k,v){return `<div class="print-line"><span class="print-label">${k}</span><span class="print-colon">:</span><span class="print-value">${esc(v??'')}</span></div>`}
 function makeHeader(route){return `<div class="print-route">${esc(route)}</div>`}
 
-// Single combined action: validates the current selection, saves the booking,
-// fills the three print copies, and opens the native print dialog — all in one
-// click, in direct response to the user's gesture (required so the browser
-// does not block window.print() as a pop-up).
+// Confirm action: validates the current selection, saves the booking (seats
+// turn booked/red) and fills the three print copies. Printing happens only
+// afterwards, from the success dialog's Print Ticket button.
 async function buildAndSaveBooking(){
  const passengers=getPassengers();
  if(passengers.some(p=>!/^\d{11}$/.test(p.mobile))){alert('Mobile number must be 11 digits. Name is optional, but the number is required.');return null}
@@ -672,7 +682,7 @@ async function buildAndSaveBooking(){
   const cust=passengers.find(x=>x.name&&/^\d{11}$/.test(x.mobile));
   if(cust)await db.collection('customers').doc(cust.mobile)
     .set({name:cust.name,mobile:cust.mobile,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
- }catch(e){alert('Could not save to Firebase, print stopped: '+e.message);return null}
+ }catch(e){alert('Could not save to Firebase, ticket not confirmed: '+e.message);return null}
  fillPrintCopiesFromBooking(b);
  cloudBookings.push(b);
  booked=new Set([...booked,...b.seats]);
@@ -685,37 +695,39 @@ async function buildAndSaveBooking(){
 function hasValidPrintContent(){
  return Boolean(lastBooking) && ['printLeft','printMiddle','printRight'].every(id=>$(id)&&$(id).innerHTML.trim().length>0);
 }
-async function printTicketAction(){
+let confirmingTicket=false;
+async function confirmTicketAction(){
  if(!currentUser){alert('Please log in first.');return}
- if(selected.size){
+ if(confirmingTicket)return;
+ if(!selected.size){alert('Select at least one seat first, then confirm the ticket.');return}
+ confirmingTicket=true;
+ const btn=$('confirmBtn'),btnHtml=btn.innerHTML;
+ btn.disabled=true;btn.innerHTML='<span class="dots light"><i></i><i></i><i></i></span>';
+ try{
   const b=await buildAndSaveBooking();
   if(!b){document.body.classList.remove('can-print');return}
   document.body.classList.add('can-print');
-  $('status').style.display='block';$('status').textContent='Booking saved. Opening print dialog…';
-  window.print();
- } else if(hasValidPrintContent()){
-  document.body.classList.add('can-print');
-  $('status').style.display='block';$('status').textContent='Reprinting the last ticket. Opening print dialog…';
-  window.print();
- } else {
-  document.body.classList.remove('can-print');
-  alert('Select at least one seat and fill in passenger details before printing.');
- }
+  $('status').style.display='block';
+  $('status').textContent=`Ticket confirmed successfully. Seat ${b.seats.join(', ')} booked.`;
+  $('successText').textContent=`Ticket confirmed successfully. Seat ${b.seats.join(', ')} booked.`;
+  $('successModal').classList.add('open');
+ }finally{confirmingTicket=false;btn.disabled=false;btn.innerHTML=btnHtml}
 }
 window.addEventListener('beforeprint',()=>{
  if(!hasValidPrintContent()){
   document.body.classList.remove('can-print');
  }
 });
-$('printBtn').addEventListener('click',printTicketAction);
-$('resetBtn').addEventListener('click',()=>{
- selected.clear();lastBooking=null;savedPassengerName='';savedPassengerMobile='';document.body.classList.remove('can-print');$('status').style.display='none';
- $('passengerForms').innerHTML='';
- ['pnr','dropping','serialNo'].forEach(id=>$(id).value='');
- $('discount').value='0';
- $('journeyDate').value=isoToDMY(TODAY_ISO);refreshDateReadout();refreshIssuedOn();
- drawSeats();updatePrice();
+$('confirmBtn').addEventListener('click',confirmTicketAction);
+$('successPrintBtn').addEventListener('click',()=>{
+ if(!currentUser){alert('Please log in first.');return}
+ if(!hasValidPrintContent()){$('successModal').classList.remove('open');return}
+ $('successModal').classList.remove('open');
+ document.body.classList.add('can-print');
+ $('status').style.display='block';$('status').textContent='Opening print dialog…';
+ window.print();
 });
+$('successCloseBtn').addEventListener('click',()=>$('successModal').classList.remove('open'));
 // ---- adjustable print layout ----
 const DEFAULT_PRINT_SETTINGS={w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600};
 function loadPrintSettings(){try{const raw=JSON.parse(localStorage.getItem('ticket-print-settings')||'{}');if(raw && raw.v===9)return {...DEFAULT_PRINT_SETTINGS,...raw};return {...DEFAULT_PRINT_SETTINGS,v:9}}catch(e){return {...DEFAULT_PRINT_SETTINGS,v:2}}}
