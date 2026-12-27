@@ -254,7 +254,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
      <span class="calendar" id="calendar"></span>
     </span>
        </label>
-   <label>Dropping point<input id="dropping"></label>
+   <label>Dropping point<input id="dropping" autocomplete="off"></label>
   </div>
   <div class="seat-summary"><strong>Choose seat(s)</strong><span style="display:flex;align-items:center;gap:9px"><span id="selectedCount">0 selected</span><button id="refreshSeatsBtn" type="button" aria-label="Refresh seats" title="Refresh seats"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button></span></div>
   <div class="seats" id="seatGrid"></div>
@@ -271,11 +271,11 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
   <div id="passengerForms"></div>
   <div class="grid2">
    <label>Coach number<input id="coach" value="553" readonly></label>
-   <label>PNR number<input id="pnr"></label>
+   <label>PNR number<input id="pnr" autocomplete="off"></label>
   </div>
   <div class="grid2">
-   <label>Discount (Tk.)<input id="discount" type="number" min="0" step="0.01" value="0"></label>
-   <label>Serial No.<input id="serialNo"></label>
+   <label>Discount (Tk.)<input id="discount" type="number" autocomplete="off" min="0" step="0.01" value="0"></label>
+   <label>Serial No.<input id="serialNo" autocomplete="off"></label>
   </div>
   <div class="fi" style="margin-bottom:14px"><span class="fi-label">Issued on</span><span class="fi-value" id="issuedOnReadout">—</span></div>
   <label>Issued by<input id="issuedBy" value="Mizanur Rahman Miron" readonly></label>
@@ -333,6 +333,13 @@ const rows='ABCDEFGHI'.split('');
 const AVAILABLE_SEATS=new Set(['A1','A2','D3','D4','E1','E2','E3','E4','H1','H2','I1','I2']);
 let selected=new Set(), booked=new Set(), lastBooking=null;
 let savedPassengerName='', savedPassengerMobile='';
+// Block browser auto-suggestions (old names/numbers) in every booking field;
+// login fields keep theirs so the password manager still works.
+document.querySelectorAll('input').forEach(i=>{
+ if(i.id==='loginEmail'||i.id==='loginPassword')return;
+ i.setAttribute('autocomplete','off');i.setAttribute('autocorrect','off');
+ i.setAttribute('autocapitalize','off');i.setAttribute('spellcheck','false');
+});
 let cloudBookings=[], allReleased=[], releasedSeats=new Set(), detailSeat=null, db=null, currentUser=null;
 function refreshReleased(){releasedSeats=new Set(allReleased.filter(r=>r.date===journeyISO()).map(r=>r.seat))}
 
@@ -700,7 +707,7 @@ function drawPassengerForms(){
  if(!seats.length){root.innerHTML='';return}
  if(isSinglePassengerMode()){
   const box=document.createElement('div');box.className='passenger';
-  box.innerHTML=`<div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name" placeholder="Name"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11" placeholder="Number"></label></div>`;
+  box.innerHTML=`<div class="grid2"><label>Passenger name (optional)<input id="sharedPassengerName" data-field="name" placeholder="Name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label><label>Mobile number *<input id="sharedPassengerMobile" data-field="mobile" inputmode="numeric" maxlength="11" placeholder="Number" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label></div>`;
   const nameInput=box.querySelector('#sharedPassengerName');
   const mob=box.querySelector('#sharedPassengerMobile');
   nameInput.value=savedPassengerName; mob.value=savedPassengerMobile;
@@ -779,6 +786,8 @@ async function buildAndSaveBooking(){
  // Clear after redraw: drawPassengerForms() reads the old inputs back into
  // savedPassenger*, so clearing before it would keep the name/number alive.
  savedPassengerName='';savedPassengerMobile='';
+ const nIn=$('sharedPassengerName'),mIn=$('sharedPassengerMobile');
+ if(nIn)nIn.value='';if(mIn)mIn.value='';
  return b;
 }
 function hasValidPrintContent(){
@@ -964,4 +973,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v40 -->
+<!-- ticket v41 -->
