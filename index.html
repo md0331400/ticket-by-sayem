@@ -141,7 +141,12 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 @keyframes menuIn{from{opacity:0;transform:scale(.96) translateY(-5px)}to{opacity:1;transform:none}}
 @keyframes seatPop{0%{transform:scale(.88)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes checkPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
-@keyframes tipIn{from{opacity:0}to{opacity:1}}
+@keyframes tipOut{from{opacity:0;transform:var(--tip-from,translate(-12px,0) scale(.92))}to{opacity:1;transform:none}}
+@keyframes detailIn{from{opacity:0;transform:translateX(-18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes seatRing{0%{box-shadow:0 0 0 0 rgba(38,38,38,.55)}100%{box-shadow:0 0 0 9px rgba(38,38,38,0)}}
+.seat.detail-open{outline:3px solid var(--ink);outline-offset:2px;animation:seatRing .7s ease 2}
+.detail-seat-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fdf0f0;border-bottom:1px solid var(--line);font-weight:700;color:var(--red-dark)}
+.detail-seat-badge{background:#ff0000;color:#fff;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:800;animation:checkPop .35s ease}
 body.logged-in header{animation:fadeUp .4s ease both}
 body.logged-in .panel{animation:fadeUp .45s ease both}
 body.logged-in #bookSection2{animation-delay:.08s}
@@ -151,9 +156,9 @@ button.action:hover:not(:disabled){transform:translateY(-1px);filter:brightness(
 button.action:active:not(:disabled){transform:scale(.97)}
 .menu-dropdown.open{animation:menuIn .18s ease;transform-origin:top right}
 #cancelModal.open .modal-card,#viewModal.open .login-card,#sureModal.open .login-card,#successModal.open .login-card{animation:modalIn .22s ease}
-.detail-panel.open{animation:fadeUp .25s ease}
+.detail-panel.open{animation:detailIn .3s ease}
 .success-check{animation:checkPop .35s ease}
-.seat-tip.open{animation:tipIn .18s ease}
+.seat-tip.open{animation:tipOut .24s ease}
 .calendar.open{animation:fadeUp .18s ease}
 #poweredBy{transition:transform .15s ease,box-shadow .15s ease}
 #poweredBy:hover{transform:translateY(-2px)}
@@ -476,16 +481,20 @@ function showDetailPanel(id){
    ['Route',JOURNEY.from+' \u2192 '+JOURNEY.to],['Journey',isoToDMY(journeyISO())+', '+JOURNEY.time],
    ['Boarding',JOURNEY.boarding],['Issued by','Other Counter']];
  }
- $('detailPanel').innerHTML=`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
+ $('detailPanel').innerHTML=`<div class="detail-seat-head"><span class="detail-seat-badge">Seat ${esc(id)}</span><span>Booked ticket details</span></div>`
+  +`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
   +`<div class="detail-actions"><button type="button" class="btn-print" id="detailPrintBtn">Print Ticket</button>`
   +`<button type="button" class="btn-cancel" id="detailCancelBtn">Cancel Ticket</button></div>`;
+ // Restart the slide-in animation on every seat switch so the change is visible.
+ $('detailPanel').classList.remove('open');void $('detailPanel').offsetWidth;
  $('detailPanel').classList.add('open');
+ drawSeats();
  $('passengerPanelBody').classList.add('detail-mode');
  $('detailPrintBtn').onclick=()=>printDetailTicket(id);
  $('detailCancelBtn').onclick=()=>openCancelModal(id);
  $('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function hideDetailPanel(){detailSeat=null;$('detailPanel').classList.remove('open');$('detailPanel').innerHTML='';$('passengerPanelBody').classList.remove('detail-mode')}
+function hideDetailPanel(){const wasOpen=detailSeat!==null;detailSeat=null;$('detailPanel').classList.remove('open');$('detailPanel').innerHTML='';$('passengerPanelBody').classList.remove('detail-mode');if(wasOpen)drawSeats()}
 function printDetailTicket(id){
  if(!currentUser){alert('Please log in first.');return}
  const rec=getBookingForSeat(id);
@@ -560,7 +569,7 @@ function drawSeats(){
   const id=r+n,b=$('seatGrid').appendChild(document.createElement('button'));
   const isPreBooked=!AVAILABLE_SEATS.has(id) && !releasedSeats.has(id) && !booked.has(id);
   const isBooked=isPreBooked||booked.has(id);
-  b.type='button';b.className='seat'+(isBooked?' booked':'')+(selected.has(id)?' selected':'');
+  b.type='button';b.className='seat'+(isBooked?' booked':'')+(selected.has(id)?' selected':'')+(detailSeat===id?' detail-open':'');
   b.textContent=id;b.dataset.seat=id;b.setAttribute('aria-describedby','seatTip');
   b.ariaLabel=isPreBooked?'Booked '+id:(isBooked?'Booked — click to reprint or release '+id:'Select '+id);
   b.onclick=()=>{
@@ -618,14 +627,21 @@ function showSeatTip(id){
  const s=seat.getBoundingClientRect(),g=$('seatGrid').getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=8;
  const vw=document.documentElement.clientWidth;
  let left=g.right+gap,top=s.top+s.height/2-h/2;
- if(left+w+gap>vw){left=s.left+s.width/2-w/2;top=s.top-h-gap>=gap?s.top-h-gap:s.bottom+gap}
+ // Animation origin: the card grows out of the seat it belongs to.
+ tip.style.transformOrigin='left center';
+ tip.style.setProperty('--tip-from','translate(-14px,0) scale(.92)');
+ if(left+w+gap>vw){
+  left=s.left+s.width/2-w/2;
+  if(s.top-h-gap>=gap){top=s.top-h-gap;tip.style.transformOrigin='center bottom';tip.style.setProperty('--tip-from','translate(0,10px) scale(.92)')}
+  else{top=s.bottom+gap;tip.style.transformOrigin='center top';tip.style.setProperty('--tip-from','translate(0,-10px) scale(.92)')}
+ }
  tip.style.left=Math.max(gap,Math.min(left,vw-w-gap))+'px';
  tip.style.top=Math.max(gap,Math.min(top,innerHeight-h-gap))+'px';
 }
 let tipTimer=null,tipPendingSeat=null;
 function hideSeatTip(){clearTimeout(tipTimer);tipTimer=null;tipPendingSeat=null;tipSeat=null;$('seatTip').classList.remove('open')}
 // Mouse and keyboard only: on touch, a tap already selects the seat or opens the booking.
-// Mouse: details show only after the cursor stays on the seat for 1 second,
+// Mouse: details show only after the cursor stays on the seat for 0.4 seconds,
 // so moving across seats does not flash the tooltip again and again.
 $('seatGrid').addEventListener('pointerover',e=>{
  const b=e.target.closest('.seat');
@@ -634,7 +650,7 @@ $('seatGrid').addEventListener('pointerover',e=>{
  if(tipSeat===id||tipPendingSeat===id)return;
  clearTimeout(tipTimer);tipSeat=null;$('seatTip').classList.remove('open');
  tipPendingSeat=id;
- tipTimer=setTimeout(()=>{tipTimer=null;tipPendingSeat=null;showSeatTip(id)},1000);
+ tipTimer=setTimeout(()=>{tipTimer=null;tipPendingSeat=null;showSeatTip(id)},400);
 });
 $('passengerForms').addEventListener('input',()=>{if(tipSeat)showSeatTip(tipSeat)});
 $('seatGrid').addEventListener('pointerleave',hideSeatTip);
