@@ -595,6 +595,10 @@ function drawSeats(){
    hideDetailPanel();
    if(selected.has(id))selected.delete(id);else selected.add(id);
    drawSeats();drawPassengerForms();updatePrice();
+   // Cancelling the last selected seat also clears the typed name/number,
+   // so they do not come back on the next seat select. (Clear after redraw:
+   // drawPassengerForms reads the old inputs back into savedPassenger*.)
+   if(!selected.size)savedPassengerName=savedPassengerMobile='';
   };
  }));
  $('selectedCount').textContent=selected.size+' selected';
@@ -973,4 +977,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v41 -->
+<!-- ticket v42 -->
