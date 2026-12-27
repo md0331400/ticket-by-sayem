@@ -547,6 +547,7 @@ async function cancelTicket(id){
      .set({date:journeyISO(),seat:id,releasedAt:firebase.firestore.FieldValue.serverTimestamp()});
   }
   $('cancelModal').classList.remove('open');hideDetailPanel();
+  if(!selected.size){savedPassengerName='';savedPassengerMobile='';const n=$('sharedPassengerName'),m=$('sharedPassengerMobile');if(n)n.value='';if(m)m.value=''}
   $('status').style.display='block';
   $('status').textContent=rec?`Ticket cancelled. Seat ${(rec.seats||[]).join(', ')} is now available.`:`Seat ${id} cancelled and is now available.`;
  }catch(e){
@@ -742,9 +743,11 @@ async function buildAndSaveBooking(){
  cloudBookings.push(b);
  booked=new Set([...booked,...b.seats]);
  lastBooking=b;
- savedPassengerName='';savedPassengerMobile='';
  $('pnr').value='';$('serialNo').value='';$('discount').value='0';
  selected.clear();drawSeats();drawPassengerForms();updatePrice();
+ // Clear after redraw: drawPassengerForms() reads the old inputs back into
+ // savedPassenger*, so clearing before it would keep the name/number alive.
+ savedPassengerName='';savedPassengerMobile='';
  return b;
 }
 function hasValidPrintContent(){
