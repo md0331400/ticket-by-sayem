@@ -818,16 +818,16 @@ $('successPrintBtn').addEventListener('click',()=>{
 });
 $('successCloseBtn').addEventListener('click',()=>$('successModal').classList.remove('open'));
 // ---- adjustable print layout ----
-const DEFAULT_PRINT_SETTINGS={w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600};
-function loadPrintSettings(){try{const raw=JSON.parse(localStorage.getItem('ticket-print-settings')||'{}');if(raw && raw.v===9)return {...DEFAULT_PRINT_SETTINGS,...raw};return {...DEFAULT_PRINT_SETTINGS,v:9}}catch(e){return {...DEFAULT_PRINT_SETTINGS,v:2}}}
-function savePrintSettings(s){localStorage.setItem('ticket-print-settings',JSON.stringify({...s,v:9}))}
+const DEFAULT_PRINT_SETTINGS={w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:8.9,ls:0.3,fw:600};
+function loadPrintSettings(){try{const raw=JSON.parse(localStorage.getItem('ticket-print-settings')||'{}');if(raw && raw.v===10)return {...DEFAULT_PRINT_SETTINGS,...raw};if(raw && raw.v===9)return {...DEFAULT_PRINT_SETTINGS,...raw,fm:8.9,v:10};return {...DEFAULT_PRINT_SETTINGS,v:10}}catch(e){return {...DEFAULT_PRINT_SETTINGS,v:10}}}
+function savePrintSettings(s){localStorage.setItem('ticket-print-settings',JSON.stringify({...s,v:10}))}
 function fillSettingsForm(s){$('pw').value=s.w;$('ph').value=s.h;$('pox').value=s.ox;$('poy').value=s.oy;$('pfs').value=s.fs;$('pfm').value=s.fm;$('pls').value=s.ls;$('pfw').value=s.fw||DEFAULT_PRINT_SETTINGS.fw}
 function readSettingsForm(){return {w:+$('pw').value||DEFAULT_PRINT_SETTINGS.w,h:+$('ph').value||DEFAULT_PRINT_SETTINGS.h,ox:+$('pox').value||0,oy:+$('poy').value||0,fs:+$('pfs').value||DEFAULT_PRINT_SETTINGS.fs,fm:+$('pfm').value||DEFAULT_PRINT_SETTINGS.fm,ls:+$('pls').value||DEFAULT_PRINT_SETTINGS.ls,fw:+$('pfw').value||DEFAULT_PRINT_SETTINGS.fw}}
 const PAPER_PRESETS={
- 'letter-port':{w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600},
- '3-copy':{w:320,h:150,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600},
- 'letter-land':{w:279.4,h:215.9,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600},
- 'a4-land':{w:297,h:210,ox:0,oy:18.5,fs:7.8,fm:9.4,ls:0.3,fw:600}
+ 'letter-port':{w:215.9,h:279.4,ox:0,oy:18.5,fs:7.8,fm:8.9,ls:0.3,fw:600},
+ '3-copy':{w:320,h:150,ox:0,oy:18.5,fs:7.8,fm:8.9,ls:0.3,fw:600},
+ 'letter-land':{w:279.4,h:215.9,ox:0,oy:18.5,fs:7.8,fm:8.9,ls:0.3,fw:600},
+ 'a4-land':{w:297,h:210,ox:0,oy:18.5,fs:7.8,fm:8.9,ls:0.3,fw:600}
 };
 function generatePrintCSS(s){
  const fw=s.fw||800;
@@ -837,7 +837,7 @@ function generatePrintCSS(s){
  html,body{width:100%;margin:0!important;padding:0!important;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body.can-print #printTicket{position:relative;width:100%;box-sizing:border-box;padding:${s.oy}mm 7mm 0 ${4+s.ox}mm;display:grid!important;grid-template-columns:38mm 1fr 38mm;column-gap:5mm;align-items:start;background:transparent;color:#000;page-break-inside:avoid;break-inside:avoid}
  .print-copy{position:static;height:auto;overflow:visible;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:${s.fs}pt;line-height:1.22;font-weight:${fw};color:#000}
- .print-mid{font-size:${s.fm}pt}
+ .print-mid{font-size:${s.fm}pt;padding:1.5mm 2.5mm}
  .print-line{display:grid;grid-template-columns:17mm 2.5mm 1fr;gap:.8mm;margin:0 0 ${s.ls}mm}
  .print-label{font-weight:${fw};white-space:normal;text-align:right}
  .print-colon{font-weight:${fw}}
@@ -964,4 +964,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v39 -->
+<!-- ticket v40 -->
