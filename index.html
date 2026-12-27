@@ -41,10 +41,12 @@ input,select{width:100%;margin-top:5px;padding:10px;border:1px solid #c9c9c9;bor
 .fi-label{display:block;font-size:11px;font-weight:700;color:var(--red-dark);text-transform:uppercase;letter-spacing:.03em}
 .fi-value{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
 .seat-summary{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;background:#f3f4f6;padding:10px;border-radius:7px}
-.seats{display:grid;grid-template-columns:44px 44px 22px 44px 44px;gap:7px;justify-content:center;margin:0 auto}
-.seat-aisle{width:22px}
-.seat{aspect-ratio:1/1;width:100%;border:1px solid #c7d0d8;border-radius:6px;background:#fff;font-weight:700;color:#39434c;cursor:pointer}
-.seat.selected{background:#16a34a;border-color:#15803d;color:#fff}
+.seats{display:grid;grid-template-columns:44px 44px 38px 44px 44px;gap:7px;justify-content:center;margin:0 auto}
+.seat-aisle{width:38px}
+.seat{aspect-ratio:1/1;width:100%;border:1px solid #c7d0d8;border-radius:6px;background:#fff;font-weight:700;color:#39434c;cursor:pointer;transition:transform .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.seat:hover{transform:translateY(-2px);box-shadow:0 5px 12px rgba(0,0,0,.16)}
+.seat:active{transform:scale(.94)}
+.seat.selected{background:#16a34a;border-color:#15803d;color:#fff;animation:seatPop .25s ease}
 .seat.booked{background:#ff0000;color:#fff;border-color:#cc0000;cursor:not-allowed}
 .seat.reserved{background:#e6c6a2;color:#65411e;cursor:not-allowed}
 .seat:disabled{opacity:1}
@@ -133,6 +135,31 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 #closeCancelBtn{background:#eee;color:#262626}
 .panel-body.detail-mode>*:not(.detail-panel){display:none!important}
 .detail-close{background:none;border:0;color:#fff;font-size:17px;cursor:pointer;font-weight:800}
+/* ---- animations ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:scale(.96) translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes seatPop{0%{transform:scale(.88)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes checkPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes tipIn{from{opacity:0}to{opacity:1}}
+body.logged-in header{animation:fadeUp .4s ease both}
+body.logged-in .panel{animation:fadeUp .45s ease both}
+body.logged-in #bookSection2{animation-delay:.08s}
+body.logged-in #settingsSection{animation-delay:0s}
+button.action{transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+button.action:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 6px 14px rgba(0,0,0,.16)}
+button.action:active:not(:disabled){transform:scale(.97)}
+.menu-dropdown.open{animation:menuIn .18s ease;transform-origin:top right}
+#cancelModal.open .modal-card,#viewModal.open .login-card,#sureModal.open .login-card,#successModal.open .login-card{animation:modalIn .22s ease}
+.detail-panel.open{animation:fadeUp .25s ease}
+.success-check{animation:checkPop .35s ease}
+.seat-tip.open{animation:tipIn .18s ease}
+.calendar.open{animation:fadeUp .18s ease}
+#poweredBy{transition:transform .15s ease,box-shadow .15s ease}
+#poweredBy:hover{transform:translateY(-2px)}
+input,select{transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(230,0,0,.14)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,#sureModal,#successModal,.detail-panel{display:none!important}}
 </style></head>
 <body>
@@ -595,12 +622,23 @@ function showSeatTip(id){
  tip.style.left=Math.max(gap,Math.min(left,vw-w-gap))+'px';
  tip.style.top=Math.max(gap,Math.min(top,innerHeight-h-gap))+'px';
 }
-function hideSeatTip(){tipSeat=null;$('seatTip').classList.remove('open')}
+let tipTimer=null,tipPendingSeat=null;
+function hideSeatTip(){clearTimeout(tipTimer);tipTimer=null;tipPendingSeat=null;tipSeat=null;$('seatTip').classList.remove('open')}
 // Mouse and keyboard only: on touch, a tap already selects the seat or opens the booking.
-$('seatGrid').addEventListener('pointerover',e=>{const b=e.target.closest('.seat');if(b&&e.pointerType!=='touch')showSeatTip(b.dataset.seat)});
+// Mouse: details show only after the cursor stays on the seat for 1 second,
+// so moving across seats does not flash the tooltip again and again.
+$('seatGrid').addEventListener('pointerover',e=>{
+ const b=e.target.closest('.seat');
+ if(!b||e.pointerType==='touch')return;
+ const id=b.dataset.seat;
+ if(tipSeat===id||tipPendingSeat===id)return;
+ clearTimeout(tipTimer);tipSeat=null;$('seatTip').classList.remove('open');
+ tipPendingSeat=id;
+ tipTimer=setTimeout(()=>{tipTimer=null;tipPendingSeat=null;showSeatTip(id)},1000);
+});
 $('passengerForms').addEventListener('input',()=>{if(tipSeat)showSeatTip(tipSeat)});
 $('seatGrid').addEventListener('pointerleave',hideSeatTip);
-$('seatGrid').addEventListener('focusin',e=>{if(e.target.matches('.seat:focus-visible'))showSeatTip(e.target.dataset.seat)});
+$('seatGrid').addEventListener('focusin',e=>{if(e.target.matches('.seat:focus-visible')){clearTimeout(tipTimer);tipPendingSeat=null;showSeatTip(e.target.dataset.seat)}});
 $('seatGrid').addEventListener('focusout',e=>{if(!$('seatGrid').matches(':hover'))hideSeatTip()});
 window.addEventListener('scroll',hideSeatTip,{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSeatTip()});
