@@ -394,10 +394,13 @@ function renderCalendar(){
  }
  h+='</span>';
  $('calendar').innerHTML=h;
- $('calPrev').onclick=e=>{e.stopPropagation();calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()};
- $('calNext').onclick=e=>{e.stopPropagation();calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()};
+ // preventDefault matters: the calendar sits inside the date <label>, so
+ // without it the label forwards the click to the date input, which
+ // re-opens the calendar at the selected month and undoes month navigation.
+ $('calPrev').onclick=e=>{e.preventDefault();e.stopPropagation();calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()};
+ $('calNext').onclick=e=>{e.preventDefault();e.stopPropagation();calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()};
  $('calendar').querySelectorAll('.cal-day:not(:disabled)').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();
+  e.preventDefault();e.stopPropagation();
   $('journeyDate').value=isoToDMY(b.dataset.date);
   closeCalendar();
   $('journeyDate').dispatchEvent(new Event('change'));
@@ -961,4 +964,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v38 -->
+<!-- ticket v39 -->
