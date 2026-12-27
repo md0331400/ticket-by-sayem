@@ -244,7 +244,7 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
   <div class="price"><span>Total fare</span><strong id="totalPrice">৳0.00</strong></div>
   <div class="price" style="margin-top:-6px"><span>Payable (after discount)</span><strong id="payablePrice">৳0.00</strong></div>
   <div class="actions">
-   <button class="action primary" id="confirmBtn" type="button" style="flex:1;background:#16a34a"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>Confirm Ticket</button>
+   <button class="action primary" id="confirmBtn" type="button" style="flex:1;background:#16a34a;display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><polyline points="20 6 9 17 4 12"/></svg>Confirm Ticket</button>
   </div>
   <div class="status" id="status"></div>
  </div>
@@ -545,6 +545,7 @@ function drawSeats(){
   };
  }));
  $('selectedCount').textContent=selected.size+' selected';
+ $('confirmBtn').style.display=selected.size?'':'none';
  if(tipSeat)showSeatTip(tipSeat);
 }
 
