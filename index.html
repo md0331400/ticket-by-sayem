@@ -686,6 +686,11 @@ async function refreshSeats(){
  if(!db||!currentUser||refreshingSeats)return;
  refreshingSeats=true;
  const btn=$('refreshSeatsBtn');btn.disabled=true;btn.classList.add('spinning');
+ // Refresh also clears the current selection and whatever Passenger
+ // Details is showing (typed name/number form or booked-seat details).
+ selected.clear();hideDetailPanel();hideSeatTip();
+ drawSeats();drawPassengerForms();updatePrice();
+ savedPassengerName=savedPassengerMobile='';
  try{
   const cutoff=yesterdayISO();
   const [bookSnap,relSnap]=await Promise.all([
@@ -977,4 +982,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v42 -->
+<!-- ticket v43 -->
