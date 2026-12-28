@@ -120,8 +120,8 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .detail-actions{display:flex;gap:10px;padding:0 13px 13px}
 .detail-actions button{flex:1;border:0;border-radius:8px;padding:12px;font:700 14px Arial;color:#fff;cursor:pointer}
 .btn-print{background:#16a34a}.btn-cancel{background:#ff0000}
-#cancelModal,#viewModal,#sureModal,#successModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
-#cancelModal.open,#viewModal.open,#sureModal.open,#successModal.open{display:flex}
+#cancelModal,#sureModal,#successModal{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#cancelModal.open.open,#sureModal.open,#successModal.open{display:flex}
 .success-check{width:54px;height:54px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;margin:2px auto 12px}
 .modal-card{background:#fff;border-radius:12px;width:420px;max-width:100%;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.3)}
 .modal-card .panel-head{background:#ff0000}
@@ -147,6 +147,9 @@ details.settings summary{cursor:pointer;font-weight:700;padding:4px 0;color:var(
 .seat.detail-open{outline:3px solid var(--red-dark);outline-offset:2px;animation:seatRing .7s ease 2}
 .detail-seat-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#fdf0f0;border-bottom:1px solid var(--line);font-weight:700;color:var(--red-dark)}
 .detail-seat-badge{background:#ff0000;color:#fff;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:800;animation:checkPop .35s ease}
+.detail-close{margin-left:auto;border:2px solid var(--red);background:#fff;color:var(--red-dark);border-radius:8px;width:34px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .15s ease,background-color .15s ease}
+.detail-close:hover{background:#fdf0f0;transform:translateY(-1px)}
+.detail-close:active{transform:scale(.94)}
 body.logged-in header{animation:fadeUp .4s ease both}
 body.logged-in .panel{animation:fadeUp .45s ease both}
 body.logged-in #bookSection2{animation-delay:.08s}
@@ -155,7 +158,7 @@ button.action{transition:transform .15s ease,filter .15s ease,box-shadow .15s ea
 button.action:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 6px 14px rgba(0,0,0,.16)}
 button.action:active:not(:disabled){transform:scale(.97)}
 .menu-dropdown.open{animation:menuIn .18s ease;transform-origin:top right}
-#cancelModal.open .modal-card,#viewModal.open .login-card,#sureModal.open .login-card,#successModal.open .login-card{animation:modalIn .22s ease}
+#cancelModal.open .modal-card.open .login-card,#sureModal.open .login-card,#successModal.open .login-card{animation:modalIn .22s ease}
 .detail-panel.open{animation:detailIn .3s ease}
 .success-check{animation:checkPop .35s ease}
 .seat-tip.open{animation:tipOut .24s ease}
@@ -171,7 +174,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 @keyframes spin{to{transform:rotate(360deg)}}
 #refreshSeatsBtn.spinning svg{animation:spin .7s linear infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#viewModal,#sureModal,#successModal,.detail-panel{display:none!important}}
+@media print{#poweredBy,#loginOverlay,#loadingOverlay,#cancelModal,#sureModal,#successModal,.detail-panel{display:none!important}}
 </style></head>
 <body>
 <a id="poweredBy" href="https://sayemwebstore.vercel.app" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>Powered by Ami Sayem</a>
@@ -184,15 +187,6 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
    <label>Mobile number<input id="loginEmail" type="tel" inputmode="numeric" maxlength="11" autocomplete="username" placeholder="Mobile Number"></label>
    <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password"></label>
    <button class="action primary" id="loginBtn" type="button" style="width:100%">Login</button>
-  </div>
- </div>
-</div>
-<div id="viewModal">
- <div class="login-card">
-  <div class="panel-head">Ticket</div>
-  <div class="panel-body">
-   <button class="action primary" id="viewTicketBtn" type="button" style="width:100%">View Ticket Details</button>
-   <button class="action" id="viewCancelBtn" type="button" style="width:100%;margin-top:10px">Cancel</button>
   </div>
  </div>
 </div>
@@ -497,7 +491,7 @@ function showDetailPanel(id){
    ['Route',JOURNEY.from+' \u2192 '+JOURNEY.to],['Journey',isoToDMY(journeyISO())+', '+JOURNEY.time],
    ['Boarding',JOURNEY.boarding],['Issued by','Other Counter']];
  }
- $('detailPanel').innerHTML=`<div class="detail-seat-head"><span class="detail-seat-badge">Seat ${esc(id)}</span><span>Booked ticket details</span></div>`
+ $('detailPanel').innerHTML=`<div class="detail-seat-head"><span class="detail-seat-badge">Seat ${esc(id)}</span><span>Booked ticket details</span><button type="button" class="detail-close" id="detailCloseBtn" aria-label="Close details" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`
   +`<dl class="detail-body">`+rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'—')}</dd>`).join('')+`</dl>`
   +`<div class="detail-actions"><button type="button" class="btn-print" id="detailPrintBtn">Print Ticket</button>`
   +`<button type="button" class="btn-cancel" id="detailCancelBtn">Cancel Ticket</button></div>`;
@@ -506,6 +500,7 @@ function showDetailPanel(id){
  $('detailPanel').classList.add('open');
  drawSeats();
  $('passengerPanelBody').classList.add('detail-mode');
+ $('detailCloseBtn').onclick=()=>hideDetailPanel();
  $('detailPrintBtn').onclick=()=>printDetailTicket(id);
  $('detailCancelBtn').onclick=()=>openCancelModal(id);
  $('detailPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -572,13 +567,12 @@ async function cancelTicket(id){
 }
 $('agreeCheck').addEventListener('change',()=>{$('agreeCancelBtn').disabled=!$('agreeCheck').checked});
 $('closeCancelBtn').addEventListener('click',()=>$('cancelModal').classList.remove('open'));
-let pendingViewSeat=null;
+// Booked seat click shows the ticket details directly in Passenger
+// Details (no popup in between); clicking the same seat again closes it.
 function onBookedSeatClick(id){
  if(detailSeat===id&&$('detailPanel').classList.contains('open')){hideDetailPanel();return}
- pendingViewSeat=id;$('viewModal').classList.add('open');
+ showDetailPanel(id);
 }
-$('viewTicketBtn').addEventListener('click',()=>{$('viewModal').classList.remove('open');if(pendingViewSeat)showDetailPanel(pendingViewSeat)});
-$('viewCancelBtn').addEventListener('click',()=>$('viewModal').classList.remove('open'));
 function drawSeats(){
  refreshReleased();loadBooked();$('seatGrid').innerHTML='';
  rows.forEach(r=>[1,2,3,4].forEach(n=>{
@@ -982,4 +976,4 @@ $('settingsBackBtn').addEventListener('click',()=>showView(false));
 </body>
 </html>
 
-<!-- ticket v43 -->
+<!-- ticket v44 -->
