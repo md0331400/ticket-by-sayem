@@ -500,12 +500,16 @@ const JOURNEY={from:'Dhaka',to:'Chittagong',time:'11:00 PM',reporting:'10:40 PM'
 // ---- date helpers ----
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function isoToDMY(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}-${m}-${y}`}
-function dateDMY(d=new Date()){return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
+function dateDMY(d){if(!d)return isoToDMY(TODAY_ISO);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function printDateLong(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return `${d} ${MONTHS_SHORT[m-1]} ${y}`}
 function timeAMPM(d=new Date()){let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0');const ap=h>=12?'PM':'AM';h=h%12;if(h===0)h=12;return `${h}:${m} ${ap}`}
 
-const TODAY_ISO=todayISO();
+// Starts as the device date, then corrected to the real server date
+// (Asia/Dhaka) after login — see fetchServerToday(). Retention, journey
+// default and issued date all follow TODAY_ISO, so changing the phone
+// date cannot bring back old data.
+let TODAY_ISO=todayISO();
 function dmyToISO(v){const m=String(v||'').trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';return `${y}-${m[2]}-${m[1]}`}
 function journeyISO(){return dmyToISO($('journeyDate').value)}
 $('journeyDate').value=isoToDMY(TODAY_ISO);
@@ -1049,7 +1053,27 @@ const firebaseConfig = {
   messagingSenderId: "790340775216",
   appId: "1:790340775216:web:75a54960cc9f63e75b6cf5"
 };
-function yesterdayISO(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function yesterdayISO(){const [y,m,d]=TODAY_ISO.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1,d-1));return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0')}
+// Ask Firestore for its server time (write a probe doc with a server
+// timestamp, read it back, delete it) and correct TODAY_ISO to the real
+// Asia/Dhaka date. Falls back to the device date if anything fails.
+async function fetchServerToday(){
+ try{
+  const ref=db.collection('_serverTime').doc(currentUser&&currentUser.uid?currentUser.uid:'probe');
+  await ref.set({t:firebase.firestore.FieldValue.serverTimestamp()});
+  const snap=await ref.get();
+  const t=snap.exists&&snap.data()&&snap.data().t;
+  ref.delete().catch(()=>{});
+  if(!t||typeof t.toDate!=='function')return;
+  const iso=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(t.toDate());
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso===TODAY_ISO)return;
+  const wasJourneyToday=journeyISO()===TODAY_ISO;
+  TODAY_ISO=iso;
+  $('todayLabel').textContent='System date: '+dateDMY();
+  if(wasJourneyToday||journeyISO()<TODAY_ISO)$('journeyDate').value=isoToDMY(TODAY_ISO);
+  refreshIssuedOn();drawSeats();
+ }catch(e){}
+}
 async function cleanupOldDetails(){
  // Keep today and yesterday; delete older (blocked) dates from Firestore.
  const cutoff=yesterdayISO();
@@ -1091,6 +1115,7 @@ if(window.firebase){
    cloudReady={bookings:false,released:false};
    $('loadingOverlay').style.display='flex';
    setTimeout(()=>{$('loadingOverlay').style.display='none'},12000);
+   await fetchServerToday();
    try{await cleanupOldDetails()}catch(e){}
    startCloudSync();
   } else {
@@ -1146,4 +1171,4 @@ $('routeBackBtn').addEventListener('click',()=>showView('book'));
 </body>
 </html>
 
-<!-- ticket v45 -->
+<!-- ticket v46 -->
