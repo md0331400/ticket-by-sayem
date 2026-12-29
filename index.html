@@ -1095,13 +1095,23 @@ if(window.firebase){
  $('logoutBtn').addEventListener('click',()=>firebase.auth().signOut());
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();$('menuDropdown').classList.toggle('open')});
 document.addEventListener('click',e=>{if(!$('menuDropdown').contains(e.target))$('menuDropdown').classList.remove('open')});
-function showView(view){
+const VIEW_PATHS={book:'/btt',settings:'/psetting',route:'/tungiparaer'};
+function viewFromPath(){
+ const p=location.pathname.replace(/\/+$/,'')||'/';
+ if(p==='/psetting')return 'settings';
+ if(p==='/tungiparaer')return 'route';
+ return 'book';
+}
+function showView(view,push=true){
  $('settingsSection').style.display=view==='settings'?'block':'none';
  $('routeSection').style.display=view==='route'?'block':'none';
  $('bookSection1').style.display=view==='book'?'':'none';
  $('bookSection2').style.display=view==='book'?'':'none';
+ if(push&&location.pathname!==VIEW_PATHS[view])history.pushState({view},'',VIEW_PATHS[view]);
  window.scrollTo({top:0,behavior:'smooth'});
 }
+window.addEventListener('popstate',()=>showView(viewFromPath(),false));
+showView(viewFromPath(),false);
 $('menuSettingsBtn').addEventListener('click',()=>{$('menuDropdown').classList.remove('open');showView('settings')});
 $('menuRouteBtn').addEventListener('click',()=>{$('menuDropdown').classList.remove('open');showView('route')});
 $('menuBookBtn').addEventListener('click',()=>{$('menuDropdown').classList.remove('open');showView('book')});

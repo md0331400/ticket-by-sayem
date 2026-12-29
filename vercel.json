@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/home", "destination": "/index.html" },
+    { "source": "/btt", "destination": "/index.html" },
+    { "source": "/psetting", "destination": "/index.html" },
+    { "source": "/tungiparaer", "destination": "/index.html" }
+  ]
+}
