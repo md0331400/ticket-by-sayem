@@ -203,7 +203,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 </style></head>
 <body>
 <a id="poweredBy" href="https://sayemwebstore.vercel.app" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>Powered by Ami Sayem</a>
-<div id="loadingOverlay"><span class="dots"><i></i><i></i><i></i></span></div>
+<div id="loadingOverlay"><div style="display:flex;flex-direction:column;align-items:center;gap:16px"><span class="dots"><i></i><i></i><i></i></span><div id="loadingError" style="display:none;max-width:320px;text-align:center;font-size:13px;color:#b91c1c;padding:0 16px"></div></div></div>
 <div id="loginOverlay">
  <div class="login-card">
   <div class="panel-head">Bus Ticket Login</div>
@@ -1084,22 +1084,40 @@ async function cleanupOldDetails(){
 // Keep the bouncing-dot loading screen until the real seat plan has loaded
 // from Firebase, so the default seat layout never flashes first.
 let cloudReady={bookings:false,released:false};
+let syncUnsubs=[],syncRetryTimer=null;
 function maybeHideLoading(){
- if(currentUser&&cloudReady.bookings&&cloudReady.released)$('loadingOverlay').style.display='none';
+ if(currentUser&&cloudReady.bookings&&cloudReady.released){$('loadingOverlay').style.display='none';$('loadingError').style.display='none'}
+}
+// Firebase connect/load na hole 3-dot loading thakbei, website dekhabe na.
+// Error hole token refresh kore abar connect try kore.
+function scheduleSyncRetry(e){
+ if(!currentUser)return;
+ $('loadingOverlay').style.display='flex';
+ const le=$('loadingError');le.style.display='block';
+ le.textContent='Firebase connect hocche na: '+(e&&e.message?e.message:e)+' Abar try korteci...';
+ $('status').style.display='block';$('status').textContent='Firebase load error: '+(e&&e.message?e.message:e);
+ clearTimeout(syncRetryTimer);
+ syncRetryTimer=setTimeout(async()=>{
+  if(!currentUser)return;
+  try{if(currentUser.getIdToken)await currentUser.getIdToken(true)}catch(_){}
+  syncUnsubs.forEach(u=>{try{u()}catch(_){}});syncUnsubs=[];
+  cloudReady={bookings:false,released:false};
+  startCloudSync();
+ },4000);
 }
 function startCloudSync(){
  const cutoff=yesterdayISO();
- db.collection('bookings').where('date','>=',cutoff).onSnapshot(snap=>{
+ syncUnsubs.push(db.collection('bookings').where('date','>=',cutoff).onSnapshot(snap=>{
   cloudBookings=snap.docs.map(d=>({docId:d.id,...d.data()}));
   drawSeats();if(detailSeat)showDetailPanel(detailSeat);
   cloudReady.bookings=true;maybeHideLoading();
- },e=>{cloudReady.bookings=true;maybeHideLoading();$('status').style.display='block';$('status').textContent='Firebase load error: '+e.message});
- db.collection('releasedSeats').where('date','>=',cutoff).onSnapshot(snap=>{
+ },e=>scheduleSyncRetry(e)));
+ syncUnsubs.push(db.collection('releasedSeats').where('date','>=',cutoff).onSnapshot(snap=>{
   allReleased=snap.docs.map(d=>d.data());
   refreshReleased();
   drawSeats();
   cloudReady.released=true;maybeHideLoading();
- },()=>{cloudReady.released=true;maybeHideLoading()});
+ },e=>scheduleSyncRetry(e)));
 }
 if(!window.firebase){$('loadingOverlay').style.display='none';$('loginOverlay').style.display='flex'}
 if(window.firebase){
@@ -1113,11 +1131,11 @@ if(window.firebase){
    // Dots stay until bookings + released seats first load (see maybeHideLoading).
    cloudReady={bookings:false,released:false};
    $('loadingOverlay').style.display='flex';
-   setTimeout(()=>{$('loadingOverlay').style.display='none'},12000);
    await fetchServerToday();
    try{await cleanupOldDetails()}catch(e){}
    startCloudSync();
   } else {
+   clearTimeout(syncRetryTimer);syncUnsubs.forEach(u=>{try{u()}catch(_){}});syncUnsubs=[];
    $('loadingOverlay').style.display='none';
    document.body.classList.remove('logged-in');
    cloudBookings=[];allReleased=[];releasedSeats=new Set();hideDetailPanel();
@@ -1170,4 +1188,4 @@ $('routeBackBtn').addEventListener('click',()=>showView('book'));
 </body>
 </html>
 
-<!-- ticket v48 -->
+<!-- ticket v49 -->
