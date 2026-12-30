@@ -340,15 +340,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 </section>
 </div>
 <section class="panel" id="routeSection" style="display:none">
- <div class="panel-head" style="display:flex;align-items:center;gap:10px"><button id="routeBackBtn" type="button" aria-label="Back" style="background:none;border:0;color:#fff;cursor:pointer;padding:2px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-  <div class="sched">
-   <div class="sched-head"><h2>Bus time</h2><p>Kachukhet, Mirpur theke chare</p></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#ea580c"></span>Khulna</div><div class="sched-times"><span class="sched-time">5:20 AM</span><span class="sched-time">5:40 AM</span><span class="sched-time">5:50 AM<em>AC</em></span><span class="sched-time">6:15 AM</span><span class="sched-time">3:00 PM<em>AC</em></span><span class="sched-time">11:00 PM</span></div></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#16a34a"></span>Satkhira</div><div class="sched-times"><span class="sched-time">5:00 AM</span><span class="sched-time">5:30 AM</span><span class="sched-time">6:30 AM<em>AC</em></span><span class="sched-time">10:30 PM</span></div></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#7c3aed"></span>Chitalmari</div><div class="sched-times"><span class="sched-time">5:45 AM</span></div></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#0d9488"></span>Jessore</div><div class="sched-times"><span class="sched-time">5:10 AM</span><span class="sched-time">5:55 AM</span></div></div>
-  </div>
-</button>Tungipara Express Route</div>
+ <div class="panel-head" style="display:flex;align-items:center;gap:10px"><button id="routeBackBtn" type="button" aria-label="Back" style="background:none;border:0;color:#fff;cursor:pointer;padding:2px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>Tungipara Express Route</div>
  <div class="panel-body">
 <svg viewBox="0 0 1600 2110" role="img" aria-label="Tungipara Express route map" style="display:block;width:100%;max-width:860px;height:auto;margin:0 auto;background:#fff8f0;border-radius:14px;font-family:Arial,sans-serif">
 <rect x="60" y="40" width="1480" height="130" rx="28" fill="#1f2937"/>
@@ -469,6 +461,13 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 <circle cx="1050.0" cy="1834" r="16" fill="#2563eb"/>
 <text x="1218" y="1844" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Phultala</text>
 <text x="800" y="2062" text-anchor="middle" font-size="25" fill="#6b7280">Vara Kachukhet theke</text></svg>
+  <div class="sched">
+   <div class="sched-head"><h2>Bus time</h2><p>Kachukhet, Mirpur theke chare</p></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#ea580c"></span>Khulna</div><div class="sched-times"><span class="sched-time">5:20 AM</span><span class="sched-time">5:40 AM</span><span class="sched-time">5:50 AM<em>AC</em></span><span class="sched-time">6:15 AM</span><span class="sched-time">3:00 PM<em>AC</em></span><span class="sched-time">11:00 PM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#16a34a"></span>Satkhira</div><div class="sched-times"><span class="sched-time">5:00 AM</span><span class="sched-time">5:30 AM</span><span class="sched-time">6:30 AM<em>AC</em></span><span class="sched-time">10:30 PM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#7c3aed"></span>Chitalmari</div><div class="sched-times"><span class="sched-time">5:45 AM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#0d9488"></span>Jessore</div><div class="sched-times"><span class="sched-time">5:10 AM</span><span class="sched-time">5:55 AM</span></div></div>
+  </div>
  </div>
 </section>
 <div class="seat-tip" id="seatTip" role="tooltip"></div>
@@ -1171,4 +1170,4 @@ $('routeBackBtn').addEventListener('click',()=>showView('book'));
 </body>
 </html>
 
-<!-- ticket v46 -->
+<!-- ticket v47 -->
