@@ -159,6 +159,14 @@ button.action:hover:not(:disabled){transform:translateY(-1px);filter:brightness(
 button.action:active:not(:disabled){transform:scale(.97)}
 .menu-dropdown.open{animation:menuIn .18s ease;transform-origin:top right}
 .route-wrap{max-width:720px;margin:0 auto}
+
+.edit-sec{margin-bottom:22px}.edit-sec h3{margin:0 0 12px;font-size:16px;color:var(--ink)}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edit-grid label,.edit-row label{display:block;font-size:13px;font-weight:600;color:#374151}
+.edit-grid input,.edit-row input{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;background:#fff;color:var(--ink)}
+.edit-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.edit-note{font-size:13px;color:#6b7280;margin:0 0 16px}
+@media(max-width:640px){.edit-grid,.edit-row{grid-template-columns:1fr}}
 .sched{max-width:860px;margin:0 auto 24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 .sched-head{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
 .sched-head h2{margin:0;font-size:17px;font-weight:700;color:var(--ink)}
@@ -252,7 +260,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 <div class="app">
 <header>
   <h1>Bus Ticket Booking</h1>
-  <div style="display:flex;gap:8px;align-items:center"><div class="date-badge" id="todayLabel">Today</div><span class="menu-wrap"><button id="menuBtn" type="button" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button><span class="menu-dropdown" id="menuDropdown"><button id="menuBookBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><line x1="13" y1="5" x2="13" y2="7"/><line x1="13" y1="11" x2="13" y2="13"/><line x1="13" y1="17" x2="13" y2="19"/></svg>Book The Ticket</button><button id="menuSettingsBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Print Setting</button><button id="menuRouteBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><line x1="9" y1="4" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="20"/></svg>Tungipara Express Route</button><button id="logoutBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button></span></span></div>
+  <div style="display:flex;gap:8px;align-items:center"><div class="date-badge" id="todayLabel">Today</div><span class="menu-wrap"><button id="menuBtn" type="button" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button><span class="menu-dropdown" id="menuDropdown"><button id="menuBookBtn" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><line x1="13" y1="5" x2="13" y2="7"/><line x1="13" y1="11" x2="13" y2="13"/><line x1="13" y1="17" x2="13" y2="19"/></svg>Book The Ticket</button><button id="menuSettingsBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Print Setting</button><button id="menuRouteBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><line x1="9" y1="4" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="20"/></svg>Tungipara Express Route</button><button id="menuEditBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Edit Details</button><button id="logoutBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button></span></span></div>
 </header>
 <div class="main">
 <section class="panel" id="bookSection1">
@@ -263,7 +271,7 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
    <div class="fi"><span class="fi-label">To</span><span class="fi-value" id="fi-to">Chittagong</span></div>
    <div class="fi"><span class="fi-label">Departure time</span><span class="fi-value" id="fi-time">11:00 PM</span></div>
    <div class="fi"><span class="fi-label">Seat fare</span><span class="fi-value" id="fi-fare">৳750 / seat</span></div>
-   <div class="fi"><span class="fi-label">Coach no</span><span class="fi-value">553</span></div>
+   <div class="fi"><span class="fi-label">Coach no</span><span class="fi-value" id="fi-coach">553</span></div>
    <div class="fi"><span class="fi-label">Boarding point</span><span class="fi-value" id="fi-boarding">Kachukhet Bus Point</span></div>
   </div>
   <div class="grid2">
@@ -344,10 +352,10 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
  <div class="panel-body">
   <div class="sched">
    <div class="sched-head"><h2>Bus time</h2><p>Kachukhet, Mirpur theke chare</p></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#ea580c"></span>Khulna</div><div class="sched-times"><span class="sched-time">5:20 AM</span><span class="sched-time">5:40 AM</span><span class="sched-time">6:00 AM</span><span class="sched-time">6:00 AM<em>AC</em></span><span class="sched-time">3:00 PM<em>AC</em></span><span class="sched-time">11:00 PM</span></div></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#16a34a"></span>Satkhira</div><div class="sched-times"><span class="sched-time">5:00 AM</span><span class="sched-time">5:30 AM</span><span class="sched-time">6:30 AM<em>AC</em></span><span class="sched-time">10:30 PM</span></div></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#7c3aed"></span>Chitalmari</div><div class="sched-times"><span class="sched-time">5:45 AM</span></div></div>
-   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#0d9488"></span>Jessore</div><div class="sched-times"><span class="sched-time">5:10 AM</span><span class="sched-time">5:55 AM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#ea580c"></span>Khulna</div><div class="sched-times" id="times-khulna"><span class="sched-time">5:20 AM</span><span class="sched-time">5:40 AM</span><span class="sched-time">6:00 AM</span><span class="sched-time">6:00 AM<em>AC</em></span><span class="sched-time">3:00 PM<em>AC</em></span><span class="sched-time">11:00 PM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#16a34a"></span>Satkhira</div><div class="sched-times" id="times-satkhira"><span class="sched-time">5:00 AM</span><span class="sched-time">5:30 AM</span><span class="sched-time">6:30 AM<em>AC</em></span><span class="sched-time">10:30 PM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#7c3aed"></span>Chitalmari</div><div class="sched-times" id="times-chitalmari"><span class="sched-time">5:45 AM</span></div></div>
+   <div class="sched-row"><div class="sched-dest"><span class="sched-dot" style="background:#0d9488"></span>Jessore</div><div class="sched-times" id="times-jessore"><span class="sched-time">5:10 AM</span><span class="sched-time">5:55 AM</span></div></div>
   </div>
 <svg viewBox="0 0 1600 2110" role="img" aria-label="Tungipara Express route map" style="display:block;width:100%;max-width:860px;height:auto;margin:0 auto;background:#fff8f0;border-radius:14px;font-family:Arial,sans-serif">
 <rect x="60" y="40" width="1480" height="130" rx="28" fill="#1f2937"/>
@@ -382,92 +390,104 @@ input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3
 <rect x="1030" y="1347" width="340" height="50" rx="12" fill="#2563eb"/><text x="1200" y="1380" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">LINE 2 &#8226; PHULTALA</text>
 <rect x="620.0" y="212.0" width="360" height="96" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="650.0" cy="260" r="16" fill="#ea580c"/>
-<text x="818" y="256" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">1. Kachukhet</text>
-<text x="818" y="294" text-anchor="middle" font-size="23" fill="#c2410c">Dhaka (Mirpur)</text>
+<text id="stop0-label" x="818" y="256" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">1. Kachukhet</text>
+<text id="stop0-sub" x="818" y="294" text-anchor="middle" font-size="23" fill="#c2410c">Dhaka (Mirpur)</text>
 <rect x="620.0" y="349.0" width="360" height="78" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="650.0" cy="388" r="16" fill="#ea580c"/>
-<text x="818" y="398" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">2. Padma Setu</text>
+<text id="stop1-label" x="818" y="398" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">2. Padma Setu</text>
 <rect x="620.0" y="477.0" width="360" height="78" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="650.0" cy="516" r="16" fill="#ea580c"/>
-<text x="818" y="526" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">3. Muksudpur</text>
+<text id="stop2-label" x="818" y="526" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">3. Muksudpur</text>
 <rect x="615" y="596.0" width="370" height="96" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="645" cy="644" r="16" fill="#ea580c"/>
-<text x="818" y="640" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">4. Vatiapara</text>
-<text x="818" y="678" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 600 &#8226; AC Tk 750</text>
+<text id="stop3-label" x="818" y="640" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">4. Vatiapara</text>
+<text id="stop3-sub" x="818" y="678" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 600 &#8226; AC Tk 750</text>
 <rect x="215" y="596.0" width="370" height="96" rx="22" fill="#fff" stroke="#0d9488" stroke-width="4"/>
 <circle cx="245" cy="644" r="16" fill="#0d9488"/>
-<text x="418" y="640" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Lokkhipasha</text>
-<text x="418" y="678" text-anchor="middle" font-size="23" fill="#c2410c">/ Lohagara &#8226; Tk 600</text>
+<text id="stop4-label" x="418" y="640" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Lokkhipasha</text>
+<text id="stop4-sub" x="418" y="678" text-anchor="middle" font-size="23" fill="#c2410c">/ Lohagara &#8226; Tk 600</text>
 <rect x="220.0" y="724.0" width="360" height="96" rx="22" fill="#fff" stroke="#0d9488" stroke-width="4"/>
 <circle cx="250.0" cy="772" r="16" fill="#0d9488"/>
-<text x="418" y="768" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Narail</text>
-<text x="418" y="806" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 650</text>
+<text id="stop5-label" x="418" y="768" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Narail</text>
+<text id="stop5-sub" x="418" y="806" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 650</text>
 <rect x="215" y="852.0" width="370" height="96" rx="22" fill="#fff" stroke="#0d9488" stroke-width="4"/>
 <circle cx="245" cy="900" r="16" fill="#0d9488"/>
-<text x="418" y="896" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2937">Charavita / Satiantola</text>
-<text x="418" y="934" text-anchor="middle" font-size="23" fill="#c2410c">Tk 700</text>
+<text id="stop6-label" x="418" y="896" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2937">Charavita / Satiantola</text>
+<text id="stop6-sub" x="418" y="934" text-anchor="middle" font-size="23" fill="#c2410c">Tk 700</text>
 <rect x="220.0" y="980.0" width="360" height="96" rx="22" fill="#fff" stroke="#0d9488" stroke-width="4"/>
 <circle cx="250.0" cy="1028" r="16" fill="#0d9488"/>
-<text x="418" y="1024" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Jessore</text>
-<text x="418" y="1062" text-anchor="middle" font-size="23" fill="#c2410c">Tk 750</text>
+<text id="stop7-label" x="418" y="1024" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Jessore</text>
+<text id="stop7-sub" x="418" y="1062" text-anchor="middle" font-size="23" fill="#c2410c">Tk 750</text>
 <rect x="615" y="724.0" width="370" height="96" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="645" cy="772" r="16" fill="#ea580c"/>
-<text x="818" y="768" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">5. Gopalganj</text>
-<text x="818" y="806" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 600 &#8226; AC Tk 750</text>
+<text id="stop8-label" x="818" y="768" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">5. Gopalganj</text>
+<text id="stop8-sub" x="818" y="806" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 600 &#8226; AC Tk 750</text>
 <rect x="1020.0" y="724.0" width="360" height="96" rx="22" fill="#fff" stroke="#7c3aed" stroke-width="4"/>
 <circle cx="1050.0" cy="772" r="16" fill="#7c3aed"/>
-<text x="1218" y="768" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Patgati</text>
-<text x="1218" y="806" text-anchor="middle" font-size="23" fill="#c2410c">Tk 650</text>
+<text id="stop9-label" x="1218" y="768" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Patgati</text>
+<text id="stop9-sub" x="1218" y="806" text-anchor="middle" font-size="23" fill="#c2410c">Tk 650</text>
 <rect x="1020.0" y="852.0" width="360" height="96" rx="22" fill="#fff" stroke="#7c3aed" stroke-width="4"/>
 <circle cx="1050.0" cy="900" r="16" fill="#7c3aed"/>
-<text x="1218" y="896" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Chitalmari</text>
-<text x="1218" y="934" text-anchor="middle" font-size="23" fill="#c2410c">Tk 700</text>
+<text id="stop10-label" x="1218" y="896" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Chitalmari</text>
+<text id="stop10-sub" x="1218" y="934" text-anchor="middle" font-size="23" fill="#c2410c">Tk 700</text>
 <rect x="615" y="852.0" width="370" height="96" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="645" cy="900" r="16" fill="#ea580c"/>
-<text x="818" y="896" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">6. Mollahat</text>
-<text x="818" y="934" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 650 &#8226; AC Tk 800</text>
+<text id="stop11-label" x="818" y="896" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">6. Mollahat</text>
+<text id="stop11-sub" x="818" y="934" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 650 &#8226; AC Tk 800</text>
 <rect x="615" y="980.0" width="370" height="96" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="645" cy="1028" r="16" fill="#ea580c"/>
-<text x="818" y="1024" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">7. Fakirhat</text>
-<text x="818" y="1062" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 750 &#8226; AC Tk 900</text>
+<text id="stop12-label" x="818" y="1024" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">7. Fakirhat</text>
+<text id="stop12-sub" x="818" y="1062" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 750 &#8226; AC Tk 900</text>
 <rect x="620.0" y="1117.0" width="360" height="78" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="650.0" cy="1156" r="16" fill="#ea580c"/>
-<text x="818" y="1166" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">8. Katakhali</text>
+<text id="stop13-label" x="818" y="1166" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">8. Katakhali</text>
 <rect x="560.0" y="1236.0" width="480" height="96" rx="22" fill="#fff" stroke="#ea580c" stroke-width="4"/>
 <circle cx="590.0" cy="1284" r="16" fill="#ea580c"/>
-<text x="818" y="1280" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">9. Khulna Zero Point</text>
-<text x="818" y="1318" text-anchor="middle" font-size="23" fill="#c2410c">Khulna: Non-AC Tk 790 &#8226; AC Tk 950</text>
+<text id="stop14-label" x="818" y="1280" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">9. Khulna Zero Point</text>
+<text id="stop14-sub" x="818" y="1318" text-anchor="middle" font-size="23" fill="#c2410c">Khulna: Non-AC Tk 790 &#8226; AC Tk 950</text>
 <rect x="215" y="1402.0" width="370" height="96" rx="22" fill="#fff" stroke="#16a34a" stroke-width="4"/>
 <circle cx="245" cy="1450" r="16" fill="#16a34a"/>
-<text x="418" y="1446" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Dumuria</text>
-<text x="418" y="1484" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 800 &#8226; AC Tk 950</text>
+<text id="stop15-label" x="418" y="1446" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Dumuria</text>
+<text id="stop15-sub" x="418" y="1484" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 800 &#8226; AC Tk 950</text>
 <rect x="220.0" y="1539.0" width="360" height="78" rx="22" fill="#fff" stroke="#16a34a" stroke-width="4"/>
 <circle cx="250.0" cy="1578" r="16" fill="#16a34a"/>
-<text x="418" y="1588" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Chuknagar</text>
+<text id="stop16-label" x="418" y="1588" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Chuknagar</text>
 <rect x="215" y="1658.0" width="370" height="96" rx="22" fill="#fff" stroke="#16a34a" stroke-width="4"/>
 <circle cx="245" cy="1706" r="16" fill="#16a34a"/>
-<text x="418" y="1702" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Atharomile</text>
-<text x="418" y="1740" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 850 &#8226; AC Tk 950</text>
+<text id="stop17-label" x="418" y="1702" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Atharomile</text>
+<text id="stop17-sub" x="418" y="1740" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 850 &#8226; AC Tk 950</text>
 <rect x="220.0" y="1795.0" width="360" height="78" rx="22" fill="#fff" stroke="#16a34a" stroke-width="4"/>
 <circle cx="250.0" cy="1834" r="16" fill="#16a34a"/>
-<text x="418" y="1844" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Patkelghata</text>
+<text id="stop18-label" x="418" y="1844" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Patkelghata</text>
 <rect x="215" y="1914.0" width="370" height="96" rx="22" fill="#fff" stroke="#16a34a" stroke-width="4"/>
 <circle cx="245" cy="1962" r="16" fill="#16a34a"/>
-<text x="418" y="1958" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Satkhira</text>
-<text x="418" y="1996" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 920 &#8226; AC Tk 1020</text>
+<text id="stop19-label" x="418" y="1958" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Satkhira</text>
+<text id="stop19-sub" x="418" y="1996" text-anchor="middle" font-size="23" fill="#c2410c">Non-AC Tk 920 &#8226; AC Tk 1020</text>
 <rect x="1020.0" y="1411.0" width="360" height="78" rx="22" fill="#fff" stroke="#2563eb" stroke-width="4"/>
 <circle cx="1050.0" cy="1450" r="16" fill="#2563eb"/>
-<text x="1218" y="1460" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Sonadanga</text>
+<text id="stop20-label" x="1218" y="1460" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Sonadanga</text>
 <rect x="1020.0" y="1539.0" width="360" height="78" rx="22" fill="#fff" stroke="#2563eb" stroke-width="4"/>
 <circle cx="1050.0" cy="1578" r="16" fill="#2563eb"/>
-<text x="1218" y="1588" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Royal Chattar</text>
+<text id="stop21-label" x="1218" y="1588" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Royal Chattar</text>
 <rect x="1020.0" y="1667.0" width="360" height="78" rx="22" fill="#fff" stroke="#2563eb" stroke-width="4"/>
 <circle cx="1050.0" cy="1706" r="16" fill="#2563eb"/>
-<text x="1218" y="1716" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Fulbari Gate</text>
+<text id="stop22-label" x="1218" y="1716" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Fulbari Gate</text>
 <rect x="1020.0" y="1795.0" width="360" height="78" rx="22" fill="#fff" stroke="#2563eb" stroke-width="4"/>
 <circle cx="1050.0" cy="1834" r="16" fill="#2563eb"/>
-<text x="1218" y="1844" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Phultala</text>
+<text id="stop23-label" x="1218" y="1844" text-anchor="middle" font-size="30" font-weight="700" fill="#1f2937">Phultala</text>
 <text x="800" y="2062" text-anchor="middle" font-size="25" fill="#6b7280">Vara Kachukhet theke</text></svg>
+ </div>
+</section>
+<section class="panel" id="editSection" style="display:none">
+ <div class="panel-head" style="display:flex;align-items:center;gap:10px"><button id="editBackBtn" type="button" aria-label="Back" style="background:none;border:0;color:#fff;cursor:pointer;padding:2px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>Edit Details</div>
+ <div class="panel-body">
+  <p class="edit-note">Change kore Save dile sob device ei same dekhabe. Bus time e AC thakle time er pore AC likho, jemon: 6:00 AM AC</p>
+  <div id="editForm"></div>
+  <div class="actions" style="margin-top:8px">
+   <button class="action primary" id="saveDetailsBtn" type="button" style="flex:1;background:#16a34a">Save</button>
+   <button class="action secondary" id="resetDetailsBtn" type="button">Reset to default</button>
+  </div>
+  <div class="status" id="editStatus"></div>
  </div>
 </section>
 <div class="seat-tip" id="seatTip" role="tooltip"></div>
@@ -1119,6 +1139,104 @@ function startCloudSync(){
   cloudReady.released=true;maybeHideLoading();
  },e=>scheduleSyncRetry(e)));
 }
+
+// ---- Edit Details: journey, bus times, map stops (Firebase settings/siteDetails) ----
+const DEFAULT_DETAILS={
+ journey:{from:'Dhaka',to:'Chittagong',time:'11:00 PM',reporting:'10:40 PM',coach:'553',boarding:'Kachukhet Bus Point',fare:750,issuedBy:'Mizanur Rahman Miron'},
+ times:{khulna:'5:20 AM, 5:40 AM, 6:00 AM, 6:00 AM AC, 3:00 PM AC, 11:00 PM',satkhira:'5:00 AM, 5:30 AM, 6:30 AM AC, 10:30 PM',chitalmari:'5:45 AM',jessore:'5:10 AM, 5:55 AM'},
+ stops:[{"label": "1. Kachukhet", "sub": "Dhaka (Mirpur)"}, {"label": "2. Padma Setu", "sub": ""}, {"label": "3. Muksudpur", "sub": ""}, {"label": "4. Vatiapara", "sub": "Non-AC Tk 600 • AC Tk 750"}, {"label": "Lokkhipasha", "sub": "/ Lohagara • Tk 600"}, {"label": "Narail", "sub": "Non-AC Tk 650"}, {"label": "Charavita / Satiantola", "sub": "Tk 700"}, {"label": "Jessore", "sub": "Tk 750"}, {"label": "5. Gopalganj", "sub": "Non-AC Tk 600 • AC Tk 750"}, {"label": "Patgati", "sub": "Tk 650"}, {"label": "Chitalmari", "sub": "Tk 700"}, {"label": "6. Mollahat", "sub": "Non-AC Tk 650 • AC Tk 800"}, {"label": "7. Fakirhat", "sub": "Non-AC Tk 750 • AC Tk 900"}, {"label": "8. Katakhali", "sub": ""}, {"label": "9. Khulna Zero Point", "sub": "Khulna: Non-AC Tk 790 • AC Tk 950"}, {"label": "Dumuria", "sub": "Non-AC Tk 800 • AC Tk 950"}, {"label": "Chuknagar", "sub": ""}, {"label": "Atharomile", "sub": "Non-AC Tk 850 • AC Tk 950"}, {"label": "Patkelghata", "sub": ""}, {"label": "Satkhira", "sub": "Non-AC Tk 920 • AC Tk 1020"}, {"label": "Sonadanga", "sub": ""}, {"label": "Royal Chattar", "sub": ""}, {"label": "Fulbari Gate", "sub": ""}, {"label": "Phultala", "sub": ""}]
+};
+let siteDetails=JSON.parse(JSON.stringify(DEFAULT_DETAILS));
+function mergeDetails(d){
+ const out=JSON.parse(JSON.stringify(DEFAULT_DETAILS));
+ if(!d||typeof d!=='object')return out;
+ if(d.journey)Object.assign(out.journey,d.journey);
+ if(d.times)Object.assign(out.times,d.times);
+ if(Array.isArray(d.stops))d.stops.forEach((st,i)=>{if(out.stops[i]&&st){if(st.label!=null)out.stops[i].label=String(st.label);if(st.sub!=null)out.stops[i].sub=String(st.sub)}});
+ out.journey.fare=Number(out.journey.fare)||DEFAULT_DETAILS.journey.fare;
+ return out;
+}
+function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function applyDetails(d){
+ siteDetails=mergeDetails(d);
+ Object.assign(JOURNEY,siteDetails.journey);
+ $('fi-from').textContent=JOURNEY.from;$('fi-to').textContent=JOURNEY.to;
+ $('fi-time').textContent=JOURNEY.time;$('fi-fare').textContent='\u09F3'+JOURNEY.fare+' / seat';
+ $('fi-coach').textContent=JOURNEY.coach;$('fi-boarding').textContent=JOURNEY.boarding;
+ $('coach').value=JOURNEY.coach;$('issuedBy').value=JOURNEY.issuedBy;
+ Object.entries(siteDetails.times).forEach(([key,val])=>{
+  const box=$('times-'+key);if(!box)return;
+  box.innerHTML=String(val).split(',').map(t=>t.trim()).filter(Boolean).map(t=>{
+   const ac=/\bAC$/i.test(t);const label=ac?t.replace(/\s*AC$/i,''):t;
+   return '<span class="sched-time">'+escHtml(label)+(ac?'<em>AC</em>':'')+'</span>';
+  }).join('');
+ });
+ siteDetails.stops.forEach((st,i)=>{
+  const l=$('stop'+i+'-label'),sb=$('stop'+i+'-sub');
+  if(l)l.textContent=st.label;if(sb)sb.textContent=st.sub;
+ });
+ if(typeof updatePrice==='function')updatePrice();
+}
+function editField(label,id,val,type='text'){return '<label>'+escHtml(label)+'<input id="'+id+'" type="'+type+'" value="'+escHtml(val)+'"></label>'}
+function buildEditForm(){
+ const j=siteDetails.journey;
+ let h='<div class="edit-sec"><h3>Chittagong ticket</h3><div class="edit-grid">'
+  +editField('From','ed-from',j.from)+editField('To','ed-to',j.to)
+  +editField('Departure time','ed-time',j.time)+editField('Reporting time','ed-reporting',j.reporting)
+  +editField('Seat fare (Tk)','ed-fare',j.fare,'number')+editField('Coach no','ed-coach',j.coach)
+  +editField('Boarding point','ed-boarding',j.boarding)+editField('Issued by','ed-issuedBy',j.issuedBy)
+  +'</div></div>';
+ h+='<div class="edit-sec"><h3>Bus time</h3><div class="edit-grid">'
+  +editField('Khulna time','ed-times-khulna',siteDetails.times.khulna)
+  +editField('Satkhira time','ed-times-satkhira',siteDetails.times.satkhira)
+  +editField('Chitalmari time','ed-times-chitalmari',siteDetails.times.chitalmari)
+  +editField('Jessore time','ed-times-jessore',siteDetails.times.jessore)
+  +'</div></div>';
+ h+='<div class="edit-sec"><h3>Map location ar vara</h3>';
+ siteDetails.stops.forEach((st,i)=>{
+  h+='<div class="edit-row">'+editField('Location name','ed-stop'+i+'-label',st.label)+editField('Vara / lekha','ed-stop'+i+'-sub',st.sub)+'</div>';
+ });
+ h+='</div>';
+ $('editForm').innerHTML=h;
+}
+function collectDetails(){
+ const v=id=>$(id).value.trim();
+ return {journey:{from:v('ed-from'),to:v('ed-to'),time:v('ed-time'),reporting:v('ed-reporting'),coach:v('ed-coach'),boarding:v('ed-boarding'),fare:Number(v('ed-fare'))||0,issuedBy:v('ed-issuedBy')},
+  times:{khulna:v('ed-times-khulna'),satkhira:v('ed-times-satkhira'),chitalmari:v('ed-times-chitalmari'),jessore:v('ed-times-jessore')},
+  stops:siteDetails.stops.map((_,i)=>({label:v('ed-stop'+i+'-label'),sub:v('ed-stop'+i+'-sub')}))};
+}
+async function saveDetails(d){
+ if(!db||!currentUser)throw new Error('Login kore abar try koro');
+ await db.collection('settings').doc('siteDetails').set({details:d,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ try{localStorage.setItem('siteDetails',JSON.stringify(d))}catch(_){}
+}
+let detailsUnsub=null;
+function startDetailsSync(){
+ if(!db||detailsUnsub)return;
+ detailsUnsub=db.collection('settings').doc('siteDetails').onSnapshot(snap=>{
+  if(snap.exists&&snap.data()&&snap.data().details){
+   applyDetails(snap.data().details);
+   try{localStorage.setItem('siteDetails',JSON.stringify(siteDetails))}catch(_){}
+   if($('editSection').style.display!=='none'&&!$('editSection').contains(document.activeElement))buildEditForm();
+  }
+ },()=>{});
+}
+try{const cached=localStorage.getItem('siteDetails');if(cached)applyDetails(JSON.parse(cached));else applyDetails(DEFAULT_DETAILS)}catch(_){applyDetails(DEFAULT_DETAILS)}
+$('saveDetailsBtn').addEventListener('click',async()=>{
+ const btn=$('saveDetailsBtn'),st=$('editStatus');
+ const d=collectDetails();
+ if(!d.journey.fare||d.journey.fare<=0){st.style.display='block';st.textContent='Seat fare thik kore likho';return}
+ btn.disabled=true;btn.textContent='Saving...';
+ try{applyDetails(d);await saveDetails(siteDetails);st.style.display='block';st.textContent='Saved. Sob device ei ekhn ei details dekhabe.'}
+ catch(e){st.style.display='block';st.textContent='Save hoy nai: '+(e&&e.message?e.message:e)}
+ finally{btn.disabled=false;btn.textContent='Save'}
+});
+$('resetDetailsBtn').addEventListener('click',async()=>{
+ if(!confirm('Sob details default e fire jabe. Sure?'))return;
+ const st=$('editStatus');
+ try{applyDetails(DEFAULT_DETAILS);buildEditForm();await saveDetails(siteDetails);st.style.display='block';st.textContent='Default details save hoye geche.'}
+ catch(e){st.style.display='block';st.textContent='Reset save hoy nai: '+(e&&e.message?e.message:e)}
+});
 if(!window.firebase){$('loadingOverlay').style.display='none';$('loginOverlay').style.display='flex'}
 if(window.firebase){
  firebase.initializeApp(firebaseConfig);
@@ -1134,8 +1252,9 @@ if(window.firebase){
    await fetchServerToday();
    try{await cleanupOldDetails()}catch(e){}
    startCloudSync();
+   startDetailsSync();
   } else {
-   clearTimeout(syncRetryTimer);syncUnsubs.forEach(u=>{try{u()}catch(_){}});syncUnsubs=[];
+   clearTimeout(syncRetryTimer);syncUnsubs.forEach(u=>{try{u()}catch(_){}});syncUnsubs=[];if(detailsUnsub){try{detailsUnsub()}catch(_){}detailsUnsub=null}
    $('loadingOverlay').style.display='none';
    document.body.classList.remove('logged-in');
    cloudBookings=[];allReleased=[];releasedSeats=new Set();hideDetailPanel();
@@ -1158,16 +1277,18 @@ if(window.firebase){
  $('logoutBtn').addEventListener('click',()=>firebase.auth().signOut());
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();$('menuDropdown').classList.toggle('open')});
 document.addEventListener('click',e=>{if(!$('menuDropdown').contains(e.target))$('menuDropdown').classList.remove('open')});
-const VIEW_PATHS={book:'/btt',settings:'/psetting',route:'/tungiparaer'};
+const VIEW_PATHS={book:'/btt',settings:'/psetting',route:'/tungiparaer',edit:'/editdetails'};
 function viewFromPath(){
  const p=location.pathname.replace(/\/+$/,'')||'/';
  if(p==='/psetting')return 'settings';
  if(p==='/tungiparaer')return 'route';
+ if(p==='/editdetails')return 'edit';
  return 'book';
 }
 function showView(view,push=true){
  $('settingsSection').style.display=view==='settings'?'block':'none';
  $('routeSection').style.display=view==='route'?'block':'none';
+ $('editSection').style.display=view==='edit'?'block':'none';
  $('bookSection1').style.display=view==='book'?'':'none';
  $('bookSection2').style.display=view==='book'?'':'none';
  if(push&&location.pathname!==VIEW_PATHS[view])history.pushState({view},'',VIEW_PATHS[view]);
@@ -1180,6 +1301,8 @@ $('menuRouteBtn').addEventListener('click',()=>{$('menuDropdown').classList.remo
 $('menuBookBtn').addEventListener('click',()=>{$('menuDropdown').classList.remove('open');showView('book')});
 $('settingsBackBtn').addEventListener('click',()=>showView('book'));
 $('routeBackBtn').addEventListener('click',()=>showView('book'));
+$('menuEditBtn').addEventListener('click',()=>{$('menuDropdown').classList.remove('open');buildEditForm();showView('edit')});
+$('editBackBtn').addEventListener('click',()=>showView('book'));
 } else {
  $('loginError').textContent='Firebase could not load. Check your internet connection.';
  $('loginError').style.display='block';
