@@ -1219,7 +1219,7 @@ function startDetailsSync(){
    try{localStorage.setItem('siteDetails',JSON.stringify(siteDetails))}catch(_){}
    if($('editSection').style.display!=='none'&&!$('editSection').contains(document.activeElement))buildEditForm();
   }
- },()=>{});
+ },e=>{const st=$('editStatus');if(st){st.style.display='block';st.textContent='Firebase theke details load hoy nai: '+(e&&e.message?e.message:e)}});
 }
 try{const cached=localStorage.getItem('siteDetails');if(cached)applyDetails(JSON.parse(cached));else applyDetails(DEFAULT_DETAILS)}catch(_){applyDetails(DEFAULT_DETAILS)}
 $('saveDetailsBtn').addEventListener('click',async()=>{
@@ -1227,7 +1227,7 @@ $('saveDetailsBtn').addEventListener('click',async()=>{
  const d=collectDetails();
  if(!d.journey.fare||d.journey.fare<=0){st.style.display='block';st.textContent='Seat fare thik kore likho';return}
  btn.disabled=true;btn.textContent='Saving...';
- try{applyDetails(d);await saveDetails(siteDetails);st.style.display='block';st.textContent='Saved. Sob device ei ekhn ei details dekhabe.'}
+ try{applyDetails(d);await saveDetails(siteDetails);const snap=await db.collection('settings').doc('siteDetails').get();if(snap.exists&&snap.data().details)applyDetails(snap.data().details);st.style.display='block';st.textContent='Saved. Route map eo update hoye geche, sob device ei same dekhabe.'}
  catch(e){st.style.display='block';st.textContent='Save hoy nai: '+(e&&e.message?e.message:e)}
  finally{btn.disabled=false;btn.textContent='Save'}
 });
@@ -1289,6 +1289,7 @@ function showView(view,push=true){
  $('settingsSection').style.display=view==='settings'?'block':'none';
  $('routeSection').style.display=view==='route'?'block':'none';
  $('editSection').style.display=view==='edit'?'block':'none';
+ if(view==='route')applyDetails(siteDetails);
  $('bookSection1').style.display=view==='book'?'':'none';
  $('bookSection2').style.display=view==='book'?'':'none';
  if(push&&location.pathname!==VIEW_PATHS[view])history.pushState({view},'',VIEW_PATHS[view]);
