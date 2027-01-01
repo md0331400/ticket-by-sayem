@@ -562,6 +562,7 @@ $('journeyDate').addEventListener('change',()=>{
 });
 
 // ---- calendar picker: click date field, select a day ----
+document.body.appendChild($('calendar')); // outside panel: no overflow clipping
 const MONTHS_LONG=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let calYear,calMonth;
 function positionCalendar(){
