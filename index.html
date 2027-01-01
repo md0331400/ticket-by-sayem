@@ -18,8 +18,8 @@ h1{font-size:22px;margin:0;color:var(--red-dark)}.date-badge{background:#fff;bor
 label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:10px}
 input,select{width:100%;margin-top:5px;padding:10px;border:1px solid #c9c9c9;border-radius:6px;font:14px Arial;background:#fff;color:#222}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.date-wrap{position:relative}
-.calendar{position:absolute;top:calc(100% + 4px);left:0;z-index:60;width:264px;background:#fff;border:1px solid #dcdcdc;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:10px;display:none}
+.date-wrap{position:relative;display:block}
+.calendar{position:fixed;z-index:200;width:280px;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;border:1px solid #dcdcdc;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:10px;display:none}
 .calendar.open{display:block}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .cal-title{font-weight:800;color:var(--red-dark)}
@@ -564,10 +564,20 @@ $('journeyDate').addEventListener('change',()=>{
 // ---- calendar picker: click date field, select a day ----
 const MONTHS_LONG=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let calYear,calMonth;
+function positionCalendar(){
+ const cal=$('calendar'),r=$('journeyDate').getBoundingClientRect();
+ const w=Math.min(280,window.innerWidth-16);
+ cal.style.width=w+'px';
+ cal.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+ const h=cal.offsetHeight||320;
+ cal.style.top=(r.bottom+4+h<=window.innerHeight?r.bottom+4:Math.max(8,r.top-h-4))+'px';
+}
 function openCalendar(){
  const iso=journeyISO()||TODAY_ISO;const [y,m]=iso.split('-').map(Number);
- calYear=y;calMonth=m-1;renderCalendar();$('calendar').classList.add('open');
+ calYear=y;calMonth=m-1;renderCalendar();$('calendar').classList.add('open');positionCalendar();
 }
+window.addEventListener('resize',()=>{if($('calendar').classList.contains('open'))positionCalendar()});
+window.addEventListener('scroll',()=>{if($('calendar').classList.contains('open'))positionCalendar()},true);
 function closeCalendar(){$('calendar').classList.remove('open')}
 function renderCalendar(){
  const first=new Date(calYear,calMonth,1),startDay=first.getDay();
@@ -584,6 +594,7 @@ function renderCalendar(){
  }
  h+='</span>';
  $('calendar').innerHTML=h;
+ if($('calendar').classList.contains('open'))positionCalendar();
  // preventDefault matters: the calendar sits inside the date <label>, so
  // without it the label forwards the click to the date input, which
  // re-opens the calendar at the selected month and undoes month navigation.
